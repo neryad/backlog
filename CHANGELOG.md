@@ -3,20 +3,20 @@
 All notable changes to Playlogged are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
-## [Unreleased]
+## [1.7.0] - 2026-12-08
 
 ### Added
 - Password recovery accepts the code from the email, so it works without opening a deep link.
-
-### Security
+- Auth confirmation and recovery links are routed back to the app instead of external browsers.
 - Local SQLite entries are partitioned by account to prevent cross-account data exposure.
 - Supabase sessions are encrypted outside SecureStore's size limit with the key protected by SecureStore.
-- Cloud sync rejects stale writes and retries durable deletion tombstones.
 - IGDB searches sanitize proxy query syntax and abort after ten seconds.
 - Friend requests are accepted atomically through a validated database RPC.
-- Privileged trigger functions are no longer executable through the public API.
 - Profile privacy and ownership RLS policies are consolidated and optimized.
 - Weekly ranking snapshots run directly in Postgres, removing the committed cron bearer secret.
+- Node.js runtime pinned to version 22.
+- New PNG app icons for iOS dark/light/tinted modes and Android adaptive icons.
+- New "Staging" build profile isolated from "Development" and "Production".
 
 ### Fixed
 - Password recovery now returns to the app and provides a new-password screen.
@@ -30,6 +30,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Community ranking counts at most one latest rating per user and game.
 - Database constraints reject invalid ratings, hours, statuses, and self-relations.
 - Sharing card size options are now represented correctly in TypeScript.
+
+### Changed
+- Refreshed UI across Home, Discover, Stats, and Share surfaces.
 
 ## [1.6.0] - 2026-07-12
 ### Added
