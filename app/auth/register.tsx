@@ -10,10 +10,12 @@ import {
   Platform,
   ScrollView,
   Linking,
+  Alert,
 } from "react-native";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { supabase } from "../../src/lib/supabase";
+import { authRedirectUrl } from "../../src/lib/authRedirect";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { fontFamily } from "../../src/constants/typography";
 
@@ -38,8 +40,7 @@ export default function RegisterScreen() {
     if (
       normalized.includes("already registered") ||
       normalized.includes("already exists") ||
-      normalized.includes("user already registered") ||
-      normalized.includes("email")
+      normalized.includes("user already registered")
     ) {
       return "Email already registered. Please sign in.";
     }
@@ -90,11 +91,11 @@ export default function RegisterScreen() {
       return;
     }
 
-    const { error } = await supabase.auth.signUp({
+    const { data, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password,
       options: {
-        emailRedirectTo: process.env.EXPO_PUBLIC_APP_URL,
+        emailRedirectTo: authRedirectUrl("/auth/login"),
         data: {
           username: normalizedUsername,
           display_name: normalizedUsername,
@@ -105,6 +106,12 @@ export default function RegisterScreen() {
     setLoading(false);
     if (error) {
       setError(getFriendlyAuthError(error.message));
+    } else if (!data.session) {
+      Alert.alert(
+        "Check your email",
+        "Open the confirmation link before signing in to your account.",
+      );
+      router.replace("/auth/login");
     } else {
       router.replace("/(tabs)");
     }
@@ -241,8 +248,9 @@ export default function RegisterScreen() {
                 </Text>
               </View>
               <Text style={styles.consentBodyText}>
-                Public reviews are optional — you control which entries are
-                visible per-game.
+                New game entries are public by default, so their ratings and
+                notes can appear in community reviews. You can make any entry
+                private at any time from its game details.
               </Text>
               <Text style={styles.consentBodyText}>
                 You can delete your account and all associated data at any time.
