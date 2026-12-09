@@ -40,6 +40,11 @@ export default function ResetPasswordScreen() {
 
   useEffect(() => {
     let isMounted = true;
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (isMounted) setHasSession(Boolean(session));
+      },
+    );
     supabase.auth
       .getSession()
       .then(({ data }) => {
@@ -50,12 +55,15 @@ export default function ResetPasswordScreen() {
       });
     return () => {
       isMounted = false;
+      authListener.subscription.unsubscribe();
     };
   }, []);
 
   const mode = resolveResetMode({ hasSession: hasSession ?? false, email });
 
   async function handleSubmit() {
+    if (loading) return;
+
     if (mode === "code" && !isCompleteResetCode(code)) {
       setError("Enter the 6-digit code from the email.");
       return;
@@ -80,11 +88,15 @@ export default function ResetPasswordScreen() {
           setError(friendlyResetError(verifyError.message));
           return;
         }
+        // The code is spent and the session now exists: if updating the
+        // password fails next, the screen must stop asking for a code it can
+        // no longer verify.
+        setHasSession(true);
       }
 
       const { error: updateError } = await supabase.auth.updateUser({ password });
       if (updateError) {
-        setError(friendlyResetError(updateError.message));
+        setError(updateError.message);
         return;
       }
 
@@ -104,7 +116,7 @@ export default function ResetPasswordScreen() {
     );
     setLoading(false);
     if (resendError) {
-      setError(friendlyResetError(resendError.message));
+      setError(resendError.message);
       return;
     }
     setSentMessage(`We sent a new code to ${email}.`);
@@ -154,9 +166,13 @@ export default function ResetPasswordScreen() {
                 placeholder="6-digit code"
                 placeholderTextColor={colors.foregroundMuted}
                 keyboardType="number-pad"
-                maxLength={RESET_CODE_LENGTH}
+                // normalizeResetCode enforces six digits. A native maxLength of
+                // 6 would truncate a pasted "123-456" before the normalizer
+                // sees it, leaving the field with five digits.
+                maxLength={RESET_CODE_LENGTH + 6}
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
+                autoFocus
               />
             )}
             <TextInput
