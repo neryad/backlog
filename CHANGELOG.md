@@ -3,6 +3,34 @@
 All notable changes to Playlogged are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Password recovery accepts the 6-digit code from the email, so it works without opening a deep link.
+
+### Security
+- Local SQLite entries are partitioned by account to prevent cross-account data exposure.
+- Supabase sessions are encrypted outside SecureStore's size limit with the key protected by SecureStore.
+- Cloud sync rejects stale writes and retries durable deletion tombstones.
+- IGDB searches sanitize proxy query syntax and abort after ten seconds.
+- Friend requests are accepted atomically through a validated database RPC.
+- Privileged trigger functions are no longer executable through the public API.
+- Profile privacy and ownership RLS policies are consolidated and optimized.
+- Weekly ranking snapshots run directly in Postgres, removing the committed cron bearer secret.
+
+### Fixed
+- Password recovery now returns to the app and provides a new-password screen.
+- Cloud restore is paginated, lossless, transactional, and scoped to the active account.
+- Friend request cancellation keeps the real server ID; friendship removal is atomic.
+- Status changes record start/completion dates and sync from swipe and Next to Play actions.
+- Data exports use temporary cache files and are removed after sharing.
+- New reviews remain public by default with explicit per-game privacy guidance.
+- Expo SDK 55 packages, iOS icon formats, Node runtime, staging isolation, and app versions are aligned.
+- Account deletion relies on database cascades instead of ignoring partial cleanup failures.
+- Community ranking counts at most one latest rating per user and game.
+- Database constraints reject invalid ratings, hours, statuses, and self-relations.
+- Sharing card size options are now represented correctly in TypeScript.
+
 ## [1.6.0] - 2026-07-12
 ### Added
 - **Informed consent screen** — New collapsible "Data & Privacy" section in the registration form explaining exactly what data is synced to the cloud, with a mandatory consent checkbox before account creation
