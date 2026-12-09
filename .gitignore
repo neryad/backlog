@@ -39,6 +39,9 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# local production database backups (may contain user/auth data)
+.supabase-backups/
+
 # generated native folders
 /ios
 /android
