@@ -1,4 +1,4 @@
-import { db } from "../schema";
+import { db, getActiveOwnerId } from "../schema";
 import { Game, GameEntry } from "../../types/game";
 import { v4 as uuidv4 } from "uuid";
 import { GameSearchResult } from "../../types/igdb.types";
@@ -21,6 +21,26 @@ type GameRow = {
   summary: string | null;
   release_year: number | null;
   igdb_id: number | null;
+};
+
+export type CloudGameEntry = {
+  id: string;
+  user_id: string;
+  igdb_id: number | null;
+  title: string | null;
+  cover_url: string | null;
+  summary: string | null;
+  release_year: number | null;
+  platform_id: number | null;
+  status: string | null;
+  personal_rating: number | null;
+  hours_played: number | null;
+  notes: string | null;
+  is_public: boolean | null;
+  created_at: string | null;
+  updated_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
 };
 
 function mapEntry(row: GameRow): GameEntry {
@@ -56,17 +76,19 @@ export function getGameEntries(status?: string): GameEntry[] {
         `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
-         WHERE ge.status = ?
+         WHERE ge.owner_id = ? AND ge.status = ?
          ORDER BY ge.created_at DESC
-         LIMIT 500`,
-        [status],
+        `,
+        [getActiveOwnerId(), status],
       )
     : db.getAllSync(
         `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
+         WHERE ge.owner_id = ?
          ORDER BY ge.created_at DESC
-         LIMIT 500`,
+        `,
+        [getActiveOwnerId()],
       );
 
   return (rows as GameRow[]).map(mapEntry);
@@ -74,8 +96,13 @@ export function getGameEntries(status?: string): GameEntry[] {
 
 export function updateEntryStatus(id: string, status: string): void {
   db.runSync(
-    `UPDATE game_entries SET status = ?, updated_at = ? WHERE id = ?`,
-    [status, Date.now(), id],
+    `UPDATE game_entries
+     SET status = ?,
+         started_at = CASE WHEN ? IN ('playing', 'playing-social') AND started_at IS NULL THEN ? ELSE started_at END,
+         completed_at = CASE WHEN ? = 'completed' THEN COALESCE(completed_at, ?) ELSE NULL END,
+         updated_at = ?
+     WHERE id = ? AND owner_id = ?`,
+    [status, status, Date.now(), status, Date.now(), Date.now(), id, getActiveOwnerId()],
   );
 }
 
@@ -110,9 +137,19 @@ export function insertGameEntry(
   const now = Date.now();
 
   db.runSync(
-    `INSERT INTO game_entries (id, game_id, platform_id, status, hours_played, is_public, created_at, updated_at)
-     VALUES (?, ?, ?, ?, 0, 1, ?, ?)`,
-    [id, gameId, platformId, status, now, now],
+    `INSERT INTO game_entries (id, game_id, platform_id, status, hours_played, is_public, created_at, updated_at, owner_id, started_at, completed_at)
+     VALUES (?, ?, ?, ?, 0, 1, ?, ?, ?, ?, ?)`,
+    [
+      id,
+      gameId,
+      platformId,
+      status,
+      now,
+      now,
+      getActiveOwnerId(),
+      status === "playing" || status === "playing-social" ? now : null,
+      status === "completed" ? now : null,
+    ],
   );
 
   return id;
@@ -130,8 +167,8 @@ export function getGameEntryById(id: string): GameEntry | null {
     `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary
      FROM game_entries ge
      JOIN games g ON g.id = ge.game_id
-     WHERE ge.id = ?`,
-    [id],
+     WHERE ge.id = ? AND ge.owner_id = ?`,
+    [id, getActiveOwnerId()],
   ) as GameRow | null;
 
   if (!row) return null;
@@ -154,6 +191,16 @@ export function updateGameEntry(
   if (fields.status !== undefined) {
     sets.push("status = ?");
     values.push(fields.status);
+    if (fields.status === "playing" || fields.status === "playing-social") {
+      sets.push("started_at = COALESCE(started_at, ?)");
+      values.push(Date.now());
+    }
+    if (fields.status === "completed") {
+      sets.push("completed_at = COALESCE(completed_at, ?)");
+      values.push(Date.now());
+    } else {
+      sets.push("completed_at = NULL");
+    }
   }
   if (fields.personalRating !== undefined) {
     sets.push("personal_rating = ?");
@@ -175,12 +222,31 @@ export function updateGameEntry(
   sets.push("updated_at = ?");
   values.push(Date.now());
   values.push(id);
+  values.push(getActiveOwnerId());
 
-  db.runSync(`UPDATE game_entries SET ${sets.join(", ")} WHERE id = ?`, values);
+  db.runSync(
+    `UPDATE game_entries SET ${sets.join(", ")} WHERE id = ? AND owner_id = ?`,
+    values,
+  );
 }
 
 export function deleteGameEntry(id: string): void {
-  db.runSync(`DELETE FROM game_entries WHERE id = ?`, [id]);
+  const ownerId = getActiveOwnerId();
+  db.execSync("BEGIN IMMEDIATE");
+  try {
+    if (!ownerId.startsWith("__")) {
+      db.runSync(
+        `INSERT OR REPLACE INTO pending_entry_deletions (entry_id, owner_id, deleted_at)
+         VALUES (?, ?, ?)`,
+        [id, ownerId, Date.now()],
+      );
+    }
+    db.runSync(`DELETE FROM game_entries WHERE id = ? AND owner_id = ?`, [id, ownerId]);
+    db.execSync("COMMIT");
+  } catch (error) {
+    db.execSync("ROLLBACK");
+    throw error;
+  }
 }
 
 export function getUnsyncedEntries(): GameEntry[] {
@@ -188,7 +254,9 @@ export function getUnsyncedEntries(): GameEntry[] {
     `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary
      FROM game_entries ge
      JOIN games g ON g.id = ge.game_id
-     WHERE ge.synced_at IS NULL OR ge.updated_at > ge.synced_at`,
+     WHERE ge.owner_id = ?
+       AND (ge.synced_at IS NULL OR ge.updated_at > ge.synced_at)`,
+    [getActiveOwnerId()],
   ) as GameRow[];
 
   return (rows as GameRow[]).map(mapEntry);
@@ -198,7 +266,102 @@ export function markEntriesSynced(ids: string[], syncedAt: number): void {
   if (ids.length === 0) return;
   const placeholders = ids.map(() => "?").join(",");
   db.runSync(
-    `UPDATE game_entries SET synced_at = ? WHERE id IN (${placeholders})`,
-    [syncedAt, ...ids],
+    `UPDATE game_entries SET synced_at = ?
+     WHERE owner_id = ? AND id IN (${placeholders})`,
+    [syncedAt, getActiveOwnerId(), ...ids],
+  );
+}
+
+export function getPendingEntryDeletions(ownerId: string): string[] {
+  const rows = db.getAllSync(
+    `SELECT entry_id FROM pending_entry_deletions WHERE owner_id = ? ORDER BY deleted_at`,
+    [ownerId],
+  ) as { entry_id: string }[];
+  return rows.map((row) => row.entry_id);
+}
+
+export function clearPendingEntryDeletion(entryId: string, ownerId: string): void {
+  db.runSync(
+    `DELETE FROM pending_entry_deletions WHERE entry_id = ? AND owner_id = ?`,
+    [entryId, ownerId],
+  );
+}
+
+export function applyCloudEntry(row: CloudGameEntry, syncedAt = Date.now()): void {
+  if (row.user_id !== getActiveOwnerId()) return;
+
+  const existingEntry = db.getFirstSync(
+    `SELECT game_id, owner_id FROM game_entries WHERE id = ?`,
+    [row.id],
+  ) as { game_id: string; owner_id: string } | null;
+  if (existingEntry && existingEntry.owner_id !== row.user_id) return;
+
+  let gameId = existingEntry?.game_id;
+  if (!gameId && row.igdb_id != null) {
+    gameId = (
+      db.getFirstSync(`SELECT id FROM games WHERE igdb_id = ?`, [row.igdb_id]) as
+        | { id: string }
+        | null
+    )?.id;
+  }
+  if (!gameId) gameId = uuidv4();
+
+  const now = Date.now();
+  db.runSync(
+    `INSERT INTO games (id, igdb_id, title, cover_url, summary, release_year, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       title = excluded.title,
+       cover_url = COALESCE(excluded.cover_url, games.cover_url),
+       summary = COALESCE(excluded.summary, games.summary),
+       release_year = COALESCE(excluded.release_year, games.release_year),
+       updated_at = excluded.updated_at`,
+    [
+      gameId,
+      row.igdb_id,
+      row.title ?? "Unknown",
+      row.cover_url,
+      row.summary,
+      row.release_year,
+      now,
+      now,
+    ],
+  );
+
+  db.runSync(
+    `INSERT INTO game_entries (
+       id, game_id, platform_id, status, hours_played, personal_rating, notes,
+       started_at, completed_at, created_at, updated_at, is_public, owner_id, synced_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT(id) DO UPDATE SET
+       game_id = excluded.game_id,
+       platform_id = excluded.platform_id,
+       status = excluded.status,
+       hours_played = excluded.hours_played,
+       personal_rating = excluded.personal_rating,
+       notes = excluded.notes,
+       started_at = excluded.started_at,
+       completed_at = excluded.completed_at,
+       created_at = excluded.created_at,
+       updated_at = excluded.updated_at,
+       is_public = excluded.is_public,
+       synced_at = excluded.synced_at
+     WHERE game_entries.owner_id = excluded.owner_id`,
+    [
+      row.id,
+      gameId,
+      row.platform_id ?? 0,
+      row.status ?? "backlog",
+      row.hours_played ?? 0,
+      row.personal_rating,
+      row.notes,
+      row.started_at ? new Date(row.started_at).getTime() : null,
+      row.completed_at ? new Date(row.completed_at).getTime() : null,
+      row.created_at ? new Date(row.created_at).getTime() : now,
+      row.updated_at ? new Date(row.updated_at).getTime() : now,
+      row.is_public === false ? 0 : 1,
+      row.user_id,
+      syncedAt,
+    ],
   );
 }

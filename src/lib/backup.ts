@@ -2,6 +2,7 @@ import { Alert } from "react-native";
 import { db } from "../db/schema";
 import { markEntriesSynced } from "../db/queries/game";
 import { supabase } from "./supabase";
+import { flushPendingDeletions } from "./sync";
 import { useUIStore } from "../store/ui.store";
 import { v4 as uuidv4 } from "uuid";
 
@@ -11,6 +12,8 @@ type SupabaseEntry = {
   igdb_id: number | null;
   title: string | null;
   cover_url: string | null;
+  summary: string | null;
+  release_year: number | null;
   platform_id: number | null;
   status: string | null;
   personal_rating: number | null;
@@ -19,34 +22,64 @@ type SupabaseEntry = {
   is_public: boolean | null;
   created_at: string | null;
   updated_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
 };
+
+const RESTORE_PAGE_SIZE = 500;
+
+async function fetchAllCloudEntries(userId: string): Promise<SupabaseEntry[]> {
+  const entries: SupabaseEntry[] = [];
+
+  for (let from = 0; ; from += RESTORE_PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("game_entries")
+      .select(
+        "id,user_id,igdb_id,title,cover_url,summary,release_year,platform_id,status,personal_rating,hours_played,notes,is_public,created_at,updated_at,started_at,completed_at",
+      )
+      .eq("user_id", userId)
+      .order("id", { ascending: true })
+      .range(from, from + RESTORE_PAGE_SIZE - 1);
+
+    if (error) throw error;
+    const page = (data ?? []) as SupabaseEntry[];
+    entries.push(...page);
+    if (page.length < RESTORE_PAGE_SIZE) break;
+  }
+
+  return entries;
+}
 
 async function restoreFromSupabase(userId: string): Promise<{
   success: boolean;
   message: string;
 }> {
-  const { data, error } = await supabase
-    .from("game_entries")
-    .select("*")
-    .eq("user_id", userId);
-
-  if (error) {
-    return { success: false, message: error.message };
+  try {
+    await flushPendingDeletions(userId);
+  } catch (error) {
+    return {
+      success: false,
+      message: `Restore stopped because pending deletions could not be synced: ${String(error)}`,
+    };
   }
 
-  if (!data || data.length === 0) {
+  let entries: SupabaseEntry[];
+  try {
+    entries = await fetchAllCloudEntries(userId);
+  } catch (error) {
+    return { success: false, message: `Cloud download failed: ${String(error)}` };
+  }
+
+  if (entries.length === 0) {
     return {
       success: false,
       message: "No cloud data found for this account",
     };
   }
 
-  const entries = data as SupabaseEntry[];
-
-  db.execSync("BEGIN TRANSACTION");
+  db.execSync("BEGIN IMMEDIATE");
   try {
-    db.execSync("DELETE FROM game_entries");
-    db.execSync("DELETE FROM games");
+    db.runSync("DELETE FROM game_entries WHERE owner_id = ?", [userId]);
 
     const now = Date.now();
     let gamesInserted = 0;
@@ -83,8 +116,8 @@ async function restoreFromSupabase(userId: string): Promise<{
             entry.igdb_id,
             entry.title ?? "Unknown",
             entry.cover_url,
-            null,
-            null,
+            entry.summary,
+            entry.release_year,
             now,
             now,
           ],
@@ -96,8 +129,8 @@ async function restoreFromSupabase(userId: string): Promise<{
       }
 
       db.runSync(
-        `INSERT INTO game_entries (id, game_id, platform_id, status, hours_played, personal_rating, notes, started_at, completed_at, created_at, updated_at, is_public)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO game_entries (id, game_id, platform_id, status, hours_played, personal_rating, notes, started_at, completed_at, created_at, updated_at, is_public, owner_id, synced_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
           entry.id,
           gameId,
@@ -106,17 +139,23 @@ async function restoreFromSupabase(userId: string): Promise<{
           entry.hours_played ?? 0,
           entry.personal_rating ?? null,
           entry.notes ?? null,
-          null,
-          null,
+          entry.started_at ? new Date(entry.started_at).getTime() : null,
+          entry.completed_at ? new Date(entry.completed_at).getTime() : null,
           entry.created_at ? new Date(entry.created_at).getTime() : now,
           entry.updated_at ? new Date(entry.updated_at).getTime() : now,
           entry.is_public ? 1 : 0,
+          userId,
+          now,
         ],
       );
       restoredIds.push(entry.id);
       entriesInserted++;
     }
 
+    db.execSync(
+      `DELETE FROM games
+       WHERE NOT EXISTS (SELECT 1 FROM game_entries WHERE game_entries.game_id = games.id)`,
+    );
     db.execSync("COMMIT");
     markEntriesSynced(restoredIds, Date.now());
     useUIStore.getState().bumpRestoreVersion();

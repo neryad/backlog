@@ -1,6 +1,6 @@
 // @ts-nocheck
 // This file runs on Supabase Edge Functions (Deno runtime), not in React Native.
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.1";
 
 const ALLOWED_ORIGINS = new Set([
   "https://playlogged.neryad.dev",
@@ -66,22 +66,8 @@ Deno.serve(async (req) => {
       });
     }
 
-    const userId = user.id;
-
-    // Clean relational data first to avoid FK conflicts.
-    await admin
-      .from("friend_requests")
-      .delete()
-      .or(`sender_id.eq.${userId},receiver_id.eq.${userId}`);
-    await admin
-      .from("friends")
-      .delete()
-      .or(`user_id.eq.${userId},friend_id.eq.${userId}`);
-    await admin.from("game_entries").delete().eq("user_id", userId);
-    await admin.from("profiles").delete().eq("id", userId);
-
     const { error: deleteAuthError } =
-      await admin.auth.admin.deleteUser(userId);
+      await admin.auth.admin.deleteUser(user.id);
     if (deleteAuthError) {
       return new Response(JSON.stringify({ error: deleteAuthError.message }), {
         status: 400,
