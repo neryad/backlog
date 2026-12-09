@@ -57,6 +57,11 @@ export function useAppUpdateCheck(): UpdateCheckResult {
   }, []);
 
   useEffect(() => {
+    // Development builds are installed specifically for local testing and can
+    // legitimately have a version behind the stores. Never block them with a
+    // production update prompt.
+    if (__DEV__) return;
+
     let cancelled = false;
 
     async function run() {

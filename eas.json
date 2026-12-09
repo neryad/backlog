@@ -5,19 +5,23 @@
   },
   "build": {
     "development": {
+      "node": "22.14.0",
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development"
     },
     "preview": {
+      "node": "22.14.0",
       "distribution": "internal",
       "environment": "preview"
     },
     "staging": {
+      "node": "22.14.0",
       "distribution": "internal",
-      "environment": "production"
+      "environment": "staging"
     },
     "production": {
+      "node": "22.14.0",
       "autoIncrement": true,
       "environment": "production"
     }
