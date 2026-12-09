@@ -1,0 +1,240 @@
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { router, useLocalSearchParams } from "expo-router";
+import { supabase } from "../../src/lib/supabase";
+import { authRedirectUrl } from "../../src/lib/authRedirect";
+import {
+  RESET_CODE_LENGTH,
+  friendlyResetError,
+  isCompleteResetCode,
+  normalizeResetCode,
+  resolveResetMode,
+  validateNewPassword,
+} from "../../src/lib/passwordReset";
+import { colors, radius, spacing } from "../../src/constants/theme";
+import { fontFamily } from "../../src/constants/typography";
+
+export default function ResetPasswordScreen() {
+  const params = useLocalSearchParams<{ email?: string | string[] }>();
+  const emailParam = Array.isArray(params.email) ? params.email[0] : params.email;
+  const email = emailParam?.trim() ?? "";
+
+  const [hasSession, setHasSession] = useState<boolean | null>(null);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentMessage, setSentMessage] = useState(
+    email ? `We sent a 6-digit code to ${email}.` : "",
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (isMounted) setHasSession(Boolean(data.session));
+      })
+      .catch(() => {
+        if (isMounted) setHasSession(false);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const mode = resolveResetMode({ hasSession: hasSession ?? false, email });
+
+  async function handleSubmit() {
+    if (mode === "code" && !isCompleteResetCode(code)) {
+      setError("Enter the 6-digit code from the email.");
+      return;
+    }
+
+    const validationError = validateNewPassword(password, confirmPassword);
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      if (mode === "code") {
+        const { error: verifyError } = await supabase.auth.verifyOtp({
+          email,
+          token: code,
+          type: "recovery",
+        });
+        if (verifyError) {
+          setError(friendlyResetError(verifyError.message));
+          return;
+        }
+      }
+
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) {
+        setError(friendlyResetError(updateError.message));
+        return;
+      }
+
+      router.replace("/(tabs)");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleResendCode() {
+    if (!email) return;
+    setLoading(true);
+    setError(null);
+    const { error: resendError } = await supabase.auth.resetPasswordForEmail(
+      email,
+      { redirectTo: authRedirectUrl("/auth/reset-password") },
+    );
+    setLoading(false);
+    if (resendError) {
+      setError(friendlyResetError(resendError.message));
+      return;
+    }
+    setSentMessage(`We sent a new code to ${email}.`);
+  }
+
+  if (hasSession === null) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator color={colors.foreground} />
+      </View>
+    );
+  }
+
+  return (
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <View style={styles.content}>
+        <Text style={styles.title}>Reset your password</Text>
+
+        {mode === "missing-email" ? (
+          <>
+            <Text style={styles.subtitle}>
+              Go back to the sign-in screen and request a new code.
+            </Text>
+            <TouchableOpacity
+              style={styles.button}
+              onPress={() => router.replace("/auth/login")}
+            >
+              <Text style={styles.buttonText}>Back to sign in</Text>
+            </TouchableOpacity>
+          </>
+        ) : (
+          <>
+            <Text style={styles.subtitle}>
+              {mode === "code"
+                ? sentMessage
+                : "Use at least 8 characters. Your other account data will not change."}
+            </Text>
+            {error && <Text style={styles.error}>{error}</Text>}
+            {mode === "code" && (
+              <TextInput
+                style={[styles.input, styles.codeInput]}
+                value={code}
+                onChangeText={(value) => setCode(normalizeResetCode(value))}
+                placeholder="6-digit code"
+                placeholderTextColor={colors.foregroundMuted}
+                keyboardType="number-pad"
+                maxLength={RESET_CODE_LENGTH}
+                textContentType="oneTimeCode"
+                autoComplete="one-time-code"
+              />
+            )}
+            <TextInput
+              style={styles.input}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="New password"
+              placeholderTextColor={colors.foregroundMuted}
+              secureTextEntry
+              autoCapitalize="none"
+              textContentType="newPassword"
+            />
+            <TextInput
+              style={styles.input}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="Confirm new password"
+              placeholderTextColor={colors.foregroundMuted}
+              secureTextEntry
+              autoCapitalize="none"
+              onSubmitEditing={handleSubmit}
+            />
+            <TouchableOpacity
+              style={[
+                styles.button,
+                (loading || (mode === "code" && !isCompleteResetCode(code))) &&
+                  styles.disabled,
+              ]}
+              disabled={loading || (mode === "code" && !isCompleteResetCode(code))}
+              onPress={handleSubmit}
+            >
+              {loading ? (
+                <ActivityIndicator color={colors.foreground} />
+              ) : (
+                <Text style={styles.buttonText}>Set new password</Text>
+              )}
+            </TouchableOpacity>
+            {mode === "code" && (
+              <TouchableOpacity disabled={loading} onPress={handleResendCode}>
+                <Text style={styles.linkText}>Resend code</Text>
+              </TouchableOpacity>
+            )}
+          </>
+        )}
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  center: {
+    alignItems: "center",
+    backgroundColor: colors.background,
+    flex: 1,
+    justifyContent: "center",
+  },
+  content: { flex: 1, justifyContent: "center", padding: spacing.lg, gap: spacing.md },
+  title: { color: colors.foreground, fontSize: 28, fontFamily: fontFamily.displayBold },
+  subtitle: { color: colors.foregroundMuted, fontSize: 15, marginBottom: spacing.sm },
+  input: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    color: colors.foreground,
+    fontSize: 15,
+    padding: spacing.md,
+  },
+  codeInput: { fontSize: 20, letterSpacing: 8, textAlign: "center" },
+  button: { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: "center" },
+  buttonText: { color: colors.foreground, fontFamily: fontFamily.sansSemibold, fontSize: 16 },
+  disabled: { opacity: 0.6 },
+  error: { color: colors.danger, textAlign: "center" },
+  linkText: {
+    color: colors.primary,
+    fontFamily: fontFamily.sansSemibold,
+    fontSize: 14,
+    textAlign: "center",
+  },
+});
