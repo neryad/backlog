@@ -11,13 +11,17 @@ import {
 test("normalizeResetCode keeps digits and drops separators", () => {
   assert.equal(normalizeResetCode("123-456"), "123456");
   assert.equal(normalizeResetCode("123 456"), "123456");
-  assert.equal(normalizeResetCode(" 1 2 3 4 5 6 7 "), "123456");
+  assert.equal(normalizeResetCode(" 1 2 3 4 5 6 7 "), "1234567");
   assert.equal(normalizeResetCode("abc123def456"), "123456");
+  assert.equal(normalizeResetCode("1234-5678"), "12345678");
+  assert.equal(normalizeResetCode("123456789012345"), "1234567890");
 });
 
-test("isCompleteResetCode requires exactly six digits", () => {
+test("isCompleteResetCode accepts the code lengths GoTrue can issue", () => {
   assert.equal(isCompleteResetCode("123456"), true);
-  assert.equal(isCompleteResetCode("123-456"), true);
+  assert.equal(isCompleteResetCode("12345678"), true);
+  assert.equal(isCompleteResetCode("1234 5678"), true);
+  assert.equal(isCompleteResetCode("1234567890"), true);
   assert.equal(isCompleteResetCode("12345"), false);
   assert.equal(isCompleteResetCode(""), false);
 });

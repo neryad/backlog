@@ -10,10 +10,11 @@ import {
   View,
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { supabase } from "../../src/lib/supabase";
 import { authRedirectUrl } from "../../src/lib/authRedirect";
 import {
-  RESET_CODE_LENGTH,
+  RESET_CODE_MAX_LENGTH,
   friendlyResetError,
   isCompleteResetCode,
   normalizeResetCode,
@@ -32,10 +33,12 @@ export default function ResetPasswordScreen() {
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentMessage, setSentMessage] = useState(
-    email ? `We sent a 6-digit code to ${email}.` : "",
+    email ? `We sent a code to ${email}.` : "",
   );
 
   useEffect(() => {
@@ -65,7 +68,7 @@ export default function ResetPasswordScreen() {
     if (loading) return;
 
     if (mode === "code" && !isCompleteResetCode(code)) {
-      setError("Enter the 6-digit code from the email.");
+      setError("Enter the code from the email.");
       return;
     }
 
@@ -163,38 +166,64 @@ export default function ResetPasswordScreen() {
                 style={[styles.input, styles.codeInput]}
                 value={code}
                 onChangeText={(value) => setCode(normalizeResetCode(value))}
-                placeholder="6-digit code"
+                placeholder="Code from the email"
                 placeholderTextColor={colors.foregroundMuted}
                 keyboardType="number-pad"
-                // normalizeResetCode enforces six digits. A native maxLength of
-                // 6 would truncate a pasted "123-456" before the normalizer
-                // sees it, leaving the field with five digits.
-                maxLength={RESET_CODE_LENGTH + 6}
+                // normalizeResetCode enforces the length. A native maxLength
+                // equal to the code length would truncate a pasted "123-456"
+                // before the normalizer sees it.
+                maxLength={RESET_CODE_MAX_LENGTH + 6}
                 textContentType="oneTimeCode"
                 autoComplete="one-time-code"
                 autoFocus
               />
             )}
-            <TextInput
-              style={styles.input}
-              value={password}
-              onChangeText={setPassword}
-              placeholder="New password"
-              placeholderTextColor={colors.foregroundMuted}
-              secureTextEntry
-              autoCapitalize="none"
-              textContentType="newPassword"
-            />
-            <TextInput
-              style={styles.input}
-              value={confirmPassword}
-              onChangeText={setConfirmPassword}
-              placeholder="Confirm new password"
-              placeholderTextColor={colors.foregroundMuted}
-              secureTextEntry
-              autoCapitalize="none"
-              onSubmitEditing={handleSubmit}
-            />
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={styles.passwordInput}
+                value={password}
+                onChangeText={setPassword}
+                placeholder="New password"
+                placeholderTextColor={colors.foregroundMuted}
+                secureTextEntry={!showPassword}
+                autoCapitalize="none"
+                textContentType="newPassword"
+              />
+              <TouchableOpacity
+                style={styles.eyeBtn}
+                onPress={() => setShowPassword((v) => !v)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons
+                  name={showPassword ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color={colors.foregroundMuted}
+                />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.passwordContainer}>
+              <TextInput
+                style={styles.passwordInput}
+                value={confirmPassword}
+                onChangeText={setConfirmPassword}
+                placeholder="Confirm new password"
+                placeholderTextColor={colors.foregroundMuted}
+                secureTextEntry={!showConfirm}
+                autoCapitalize="none"
+                onSubmitEditing={handleSubmit}
+              />
+              <TouchableOpacity
+                style={styles.eyeBtn}
+                onPress={() => setShowConfirm((v) => !v)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              >
+                <Ionicons
+                  name={showConfirm ? "eye-off-outline" : "eye-outline"}
+                  size={20}
+                  color={colors.foregroundMuted}
+                />
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity
               style={[
                 styles.button,
@@ -242,7 +271,22 @@ const styles = StyleSheet.create({
     fontSize: 15,
     padding: spacing.md,
   },
-  codeInput: { fontSize: 20, letterSpacing: 8, textAlign: "center" },
+  codeInput: { fontSize: 20, letterSpacing: 4, textAlign: "center" },
+  passwordContainer: {
+    alignItems: "center",
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    flexDirection: "row",
+  },
+  passwordInput: {
+    color: colors.foreground,
+    flex: 1,
+    fontSize: 15,
+    padding: spacing.md,
+  },
+  eyeBtn: { paddingHorizontal: spacing.md },
   button: { backgroundColor: colors.primary, borderRadius: radius.md, padding: spacing.md, alignItems: "center" },
   buttonText: { color: colors.foreground, fontFamily: fontFamily.sansSemibold, fontSize: 16 },
   disabled: { opacity: 0.6 },

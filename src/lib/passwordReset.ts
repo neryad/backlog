@@ -1,18 +1,24 @@
-export const RESET_CODE_LENGTH = 6;
+// GoTrue issues codes whose length comes from `mailer_otp_length`, which the
+// project can set between 6 and 10. This project uses 8, so the field must
+// accept any length in that range instead of assuming six.
+export const RESET_CODE_MIN_LENGTH = 6;
+export const RESET_CODE_MAX_LENGTH = 10;
 export const MIN_PASSWORD_LENGTH = 8;
 
 export type ResetMode = "session" | "code" | "missing-email";
 
 /**
- * The recovery code arrives as six digits, but people paste it with spaces or
- * dashes. Keep only digits and never let the field grow past the code length.
+ * The recovery code arrives as digits, but people paste it with spaces or
+ * dashes. Keep only digits and never let the field grow past the longest code
+ * GoTrue can issue.
  */
 export function normalizeResetCode(input: string): string {
-  return input.replace(/\D/g, "").slice(0, RESET_CODE_LENGTH);
+  return input.replace(/\D/g, "").slice(0, RESET_CODE_MAX_LENGTH);
 }
 
 export function isCompleteResetCode(input: string): boolean {
-  return normalizeResetCode(input).length === RESET_CODE_LENGTH;
+  const length = normalizeResetCode(input).length;
+  return length >= RESET_CODE_MIN_LENGTH && length <= RESET_CODE_MAX_LENGTH;
 }
 
 export function validateNewPassword(

@@ -6,7 +6,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Added
-- Password recovery accepts the 6-digit code from the email, so it works without opening a deep link.
+- Password recovery accepts the code from the email, so it works without opening a deep link.
 
 ### Security
 - Local SQLite entries are partitioned by account to prevent cross-account data exposure.

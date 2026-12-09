@@ -53,7 +53,8 @@ copia verificada.
 > en desarrollo y en producción. Con el código anterior la prueba no era válida.
 
 - [x] La plantilla de recuperación en producción incluye ahora `{{ .Token }}`
-  (código de 6 dígitos) además del enlace, así que el reset se puede completar
+  (el código que llega en el correo) además del enlace, así que el reset se
+  puede completar
   dentro de la app sin abrir ningún deep link.
 
 ## P1 — Configuración y servicios
