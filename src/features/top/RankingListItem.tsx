@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Image } from "expo-image";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius } from "../../constants/theme";
 import { fontFamily, fontSize } from "../../constants/typography";
 import type { CommunityRankingRow } from "./useCommunityRanking";

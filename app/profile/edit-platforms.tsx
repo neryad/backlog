@@ -10,7 +10,7 @@ import {
   Alert,
 } from "react-native";
 import { Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { supabase } from "../../src/lib/supabase";
 import { useAuthStore } from "../../src/store/auth.store";

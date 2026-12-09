@@ -465,11 +465,13 @@ import { GameEntry } from "../../src/types/game";
 import { colors, radius, spacing, shadows } from "../../src/constants/theme";
 import { updateEntryStatus } from "../../src/db/queries/game";
 import NextToPlayModal from "../../src/features/next-to-play/NextToPlayModal";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import AboutModal from "../../src/features/about/AboutModal";
 import { useNavigation } from "expo-router";
 import { fontFamily } from "../../src/constants/typography";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
+import { useAuthStore } from "../../src/store/auth.store";
+import { syncSingleEntry } from "../../src/lib/sync";
 
 const FAB_SIZE = 48;
 
@@ -486,6 +488,7 @@ type FeedItem =
 
 export default function BacklogScreen() {
   const router = useRouter();
+  const session = useAuthStore((state) => state.session);
   const { isTablet } = useDeviceSize();
   const {
     activeFilter,
@@ -622,19 +625,21 @@ export default function BacklogScreen() {
   const handleSwipeRight = useCallback(
     (item: GameEntry) => {
       updateEntryStatus(item.id, "playing");
+      if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
       showToast("Moved to Playing 🎮");
     },
-    [reload, showToast],
+    [reload, session?.user.id, showToast],
   );
 
   const handleSwipeLeft = useCallback(
     (item: GameEntry) => {
       updateEntryStatus(item.id, "completed");
+      if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
       showToast("Marked as Completed ✅");
     },
-    [reload, showToast],
+    [reload, session?.user.id, showToast],
   );
 
   const renderItem: ListRenderItem<FeedItem> = useCallback(

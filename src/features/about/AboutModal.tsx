@@ -10,7 +10,7 @@ import {
   Platform,
   Alert,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 import Constants from "expo-constants";
 import { colors, spacing, radius } from "../../constants/theme";
@@ -21,6 +21,7 @@ import { fontFamily } from "../../constants/typography";
 import { Avatar } from "../../components/Avatar";
 import { confirmRestoreFromCloud } from "../../lib/backup";
 import { getGameEntries } from "../../db/queries/game";
+import { deleteLocalOwnerData } from "../../db/schema";
 import { Paths, File } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 
@@ -137,6 +138,7 @@ export default function AboutModal({ visible, onClose }: Props) {
         return;
       }
 
+      deleteLocalOwnerData(session.user.id);
       await supabase.auth.signOut({ scope: "local" });
       onClose();
       router.replace("/auth/login");
@@ -161,6 +163,7 @@ export default function AboutModal({ visible, onClose }: Props) {
   }
 
   async function handleExportData() {
+    let exportFile: File | null = null;
     try {
       const entries = getGameEntries();
       const exportData = {
@@ -188,22 +191,31 @@ export default function AboutModal({ visible, onClose }: Props) {
       };
 
       const json = JSON.stringify(exportData, null, 2);
-      const file = Paths.document.createFile("playlogged-export.json", "application/json");
-      file.write(json);
+      exportFile = Paths.cache.createFile(
+        `playlogged-export-${Date.now()}.json`,
+        "application/json",
+      );
+      exportFile.write(json);
 
       if (await Sharing.isAvailableAsync()) {
-        await Sharing.shareAsync(file.uri, {
+        await Sharing.shareAsync(exportFile.uri, {
           mimeType: "application/json",
           dialogTitle: "Export Playlogged Data",
         });
       } else {
         Alert.alert(
-          "Export ready",
-          "Your data has been saved. Sharing is not available on this device."
+          "Sharing unavailable",
+          "The export was not saved because this device cannot open a secure share sheet.",
         );
       }
     } catch (e) {
       Alert.alert("Export failed", String(e));
+    } finally {
+      try {
+        exportFile?.delete();
+      } catch {
+        // Cache cleanup is best-effort; the OS can also purge this directory.
+      }
     }
   }
 
@@ -221,7 +233,7 @@ export default function AboutModal({ visible, onClose }: Props) {
             {/* HEADER */}
             <View style={styles.header}>
               <ExpoImage
-                source={require("../../../assets/icons/ios-dark.jpg")}
+                source={require("../../../assets/icons/ios-dark.png")}
                 style={styles.appIcon}
               />
               <Text style={styles.appName}>Playlogged</Text>

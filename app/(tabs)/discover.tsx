@@ -236,7 +236,7 @@ import {
   ListRenderItem,
 } from "react-native";
 import { Image } from "expo-image";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation } from "expo-router";
 
 import { GameSearchResult } from "../../src/types/igdb.types";

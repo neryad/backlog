@@ -345,18 +345,21 @@ export default function GameDetailScreen() {
       {/* VISIBILITY */}
       <View style={styles.section}>
         <View style={styles.visibilityRow}>
-          <View>
-            <Text style={styles.sectionLabel}>Visible to friends</Text>
+          <View style={styles.visibilityCopy}>
+            <Text style={styles.sectionLabel}>Public community review</Text>
             <Text style={styles.visibilityHint}>
               {entry.isPublic
-                ? "Visible on your profile"
-                : "Hidden"}
+                ? "Your rating and notes are visible to everyone. You can make this private anytime."
+                : "Private — only you can see this entry. Turn this on to share it with the community."}
             </Text>
           </View>
 
           <Switch
             value={entry.isPublic}
             onValueChange={setIsPublic}
+            accessibilityRole="switch"
+            accessibilityLabel="Public community review"
+            accessibilityHint="Controls whether your rating and notes are visible to everyone"
           />
         </View>
       </View>
@@ -561,7 +564,11 @@ const styles = StyleSheet.create({
   visibilityRow: {
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "flex-start",
+    gap: spacing.md,
   },
+
+  visibilityCopy: { flex: 1 },
 
   visibilityHint: { color: colors.foregroundMuted },
 
