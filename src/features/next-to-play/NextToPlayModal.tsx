@@ -3,12 +3,14 @@ import { View, Text, StyleSheet, TouchableOpacity, Modal } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import * as Haptics from "expo-haptics";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { GameEntry } from "../../types/game";
 import { pickNextGame, PickStrategy } from "./pickNextGame";
 import { colors, spacing, radius } from "../../constants/theme";
 import { updateEntryStatus } from "../../db/queries/game";
 import { fontFamily } from "../../constants/typography";
+import { useAuthStore } from "../../store/auth.store";
+import { syncSingleEntry } from "../../lib/sync";
 
 type StrategyOption = {
   value: PickStrategy;
@@ -38,6 +40,7 @@ export default function NextToPlayModal({
   onStatusChange,
 }: Props) {
   const router = useRouter();
+  const session = useAuthStore((state) => state.session);
   const [strategy, setStrategy] = useState<PickStrategy>("random");
   const [picked, setPicked] = useState<GameEntry | null>(null);
   const [phase, setPhase] = useState<"pick" | "result">("pick");
@@ -60,6 +63,7 @@ export default function NextToPlayModal({
 
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     updateEntryStatus(picked.id, "playing");
+    if (session?.user.id) void syncSingleEntry(picked.id, session.user.id);
     onStatusChange();
     onClose();
     router.push(`/game/${picked.id}`);

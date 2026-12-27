@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { Image } from "expo-image";
 import { useGlobalSearchParams, useRouter, Stack } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { supabase } from "../../src/lib/supabase";
 import { fontFamily } from "../../src/constants/typography";
@@ -161,6 +161,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.centered}>
         <ActivityIndicator color={colors.primary} />
+        <Text style={styles.loadingText}>Loading profile...</Text>
       </View>
     );
   }
@@ -383,6 +384,9 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     gap: spacing.md,
+  },
+  loadingText: {
+    color: colors.foregroundMuted,
   },
   notFoundText: {
     color: colors.foregroundMuted,

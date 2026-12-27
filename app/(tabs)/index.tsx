@@ -465,11 +465,13 @@ import { GameEntry } from "../../src/types/game";
 import { colors, radius, spacing, shadows } from "../../src/constants/theme";
 import { updateEntryStatus } from "../../src/db/queries/game";
 import NextToPlayModal from "../../src/features/next-to-play/NextToPlayModal";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import AboutModal from "../../src/features/about/AboutModal";
 import { useNavigation } from "expo-router";
 import { fontFamily } from "../../src/constants/typography";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
+import { useAuthStore } from "../../src/store/auth.store";
+import { syncSingleEntry } from "../../src/lib/sync";
 
 const FAB_SIZE = 48;
 
@@ -486,6 +488,8 @@ type FeedItem =
 
 export default function BacklogScreen() {
   const router = useRouter();
+  const session = useAuthStore((state) => state.session);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
   const { isTablet } = useDeviceSize();
   const {
     activeFilter,
@@ -495,9 +499,12 @@ export default function BacklogScreen() {
     setSortBy,
     setShareTemplate,
   } = useUIStore();
+  const isLibrarySyncing = useUIStore((state) => state.isLibrarySyncing);
   const navigation = useNavigation();
   const { bottom: safeBottom } = useSafeAreaInsets();
   const { games: allGames, loading, reload } = useBacklog("all");
+  const showLibraryLoader =
+    allGames.length === 0 && (loading || isAuthLoading || isLibrarySyncing);
 
   const numColumns = isTablet ? 2 : 1;
 
@@ -622,19 +629,21 @@ export default function BacklogScreen() {
   const handleSwipeRight = useCallback(
     (item: GameEntry) => {
       updateEntryStatus(item.id, "playing");
+      if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
       showToast("Moved to Playing 🎮");
     },
-    [reload, showToast],
+    [reload, session?.user.id, showToast],
   );
 
   const handleSwipeLeft = useCallback(
     (item: GameEntry) => {
       updateEntryStatus(item.id, "completed");
+      if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
       showToast("Marked as Completed ✅");
     },
-    [reload, showToast],
+    [reload, session?.user.id, showToast],
   );
 
   const renderItem: ListRenderItem<FeedItem> = useCallback(
@@ -662,12 +671,19 @@ export default function BacklogScreen() {
 
   return (
     <GestureHandlerRootView style={styles.container}>
-      {loading ? (
+      {showLibraryLoader ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading your library...</Text>
         </View>
       ) : (
         <>
+          {isLibrarySyncing && allGames.length > 0 && (
+            <View style={styles.syncBanner}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.syncBannerText}>Syncing cloud library...</Text>
+            </View>
+          )}
           {allGames.length > 0 && (
             <View style={styles.controls}>
               <FilterBar
@@ -797,6 +813,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  loadingText: {
+    color: colors.foregroundMuted,
+    marginTop: spacing.sm,
+  },
+
+  syncBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  syncBannerText: {
+    color: colors.foregroundMuted,
+    fontSize: 12,
   },
 
   controls: {

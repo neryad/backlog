@@ -1,0 +1,8 @@
+<h2>Reset Password</h2>
+
+<p>Enter this code in the Playlogged app to choose a new password:</p>
+<p style="font-size: 24px; letter-spacing: 6px;"><strong>{{ .Token }}</strong></p>
+<p>If the code has expired, request a new one from the app.</p>
+
+<p>Or open this link on the device where the app is installed:</p>
+<p><a href="{{ .ConfirmationURL }}">Reset Password</a></p>

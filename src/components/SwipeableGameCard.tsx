@@ -5,7 +5,7 @@ import * as Haptics from "expo-haptics";
 import GameCard from "./GameCard";
 import { GameEntry } from "../types/game";
 import { colors, spacing, radius } from "../constants/theme";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { fontFamily } from "../constants/typography";
 
 type Props = {

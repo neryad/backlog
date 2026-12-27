@@ -6,14 +6,30 @@ const PROXY_URL =
   "https://gamelog-proxy.vercel.app/api/games";
 
 export async function searchGames(query: string): Promise<GameSearchResult[]> {
-  const response = await fetch(PROXY_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain" },
-    body: `search "${query}"; fields name, summary, cover.image_id, first_release_date, platforms.name; limit 20;`,
-  });
+  const safeQuery = query
+    .trim()
+    .slice(0, 100)
+    .replace(/["\\;\u0000-\u001f]/g, " ")
+    .replace(/\s+/g, " ");
+  if (safeQuery.length < 2) return [];
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10_000);
+  let response: Response;
+  try {
+    response = await fetch(PROXY_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: `search "${safeQuery}"; fields name, summary, cover.image_id, first_release_date, platforms.name; limit 20;`,
+      signal: controller.signal,
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
 
   if (!response.ok) throw new Error("IGDB request failed");
 
-  const data: IGDBGame[] = await response.json();
+  const data: unknown = await response.json();
+  if (!Array.isArray(data)) throw new Error("Invalid IGDB response");
   return data.map(mapIGDBGame);
 }

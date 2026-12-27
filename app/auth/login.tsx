@@ -8,11 +8,11 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from "react-native";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { supabase } from "../../src/lib/supabase";
+import { authRedirectUrl } from "../../src/lib/authRedirect";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { fontFamily } from "../../src/constants/typography";
 
@@ -51,11 +51,16 @@ export default function LoginScreen() {
       setError("Enter your email first, then tap Forgot password.");
       return;
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: authRedirectUrl("/auth/reset-password"),
+    });
     if (error) {
       setError(error.message);
     } else {
-      Alert.alert("Email sent", "Check your inbox for a password reset link.");
+      router.push({
+        pathname: "/auth/reset-password",
+        params: { email: email.trim() },
+      });
     }
   }
 

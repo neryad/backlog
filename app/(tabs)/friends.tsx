@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useNavigation } from "expo-router";
 import { useFocusEffect } from "@react-navigation/native";
 import { colors, spacing, radius } from "../../src/constants/theme";
@@ -96,17 +96,19 @@ export default function FriendsScreen() {
 
     try {
       // Amigos: 2 queries en total (friends + batch de perfiles) en vez de N+1.
-      const { data: friendsData } = await supabase
+      const { data: friendsData, error: friendsError } = await supabase
         .from("friends")
         .select("user_id, friend_id, created_at")
         .eq("user_id", userId);
+      if (friendsError) throw friendsError;
 
       if (friendsData && friendsData.length > 0) {
         const friendIds = friendsData.map((f) => f.friend_id);
-        const { data: profiles } = await supabase
+        const { data: profiles, error: profilesError } = await supabase
           .from("profiles")
           .select("id, username, display_name, avatar_url")
           .in("id", friendIds);
+        if (profilesError) throw profilesError;
 
         const profileMap = new Map(profiles?.map((p) => [p.id, p]));
         setFriends(
@@ -120,18 +122,20 @@ export default function FriendsScreen() {
       }
 
       // Solicitudes pendientes: 2 queries en total en vez de N+1.
-      const { data: requestsData } = await supabase
+      const { data: requestsData, error: requestsError } = await supabase
         .from("friend_requests")
         .select("id, sender_id, receiver_id, status, created_at")
         .eq("receiver_id", userId)
         .eq("status", "pending");
+      if (requestsError) throw requestsError;
 
       if (requestsData && requestsData.length > 0) {
         const senderIds = requestsData.map((r) => r.sender_id);
-        const { data: senderProfiles } = await supabase
+        const { data: senderProfiles, error: senderProfilesError } = await supabase
           .from("profiles")
           .select("id, username, display_name, avatar_url")
           .in("id", senderIds);
+        if (senderProfilesError) throw senderProfilesError;
 
         const senderMap = new Map(senderProfiles?.map((p) => [p.id, p]));
         const enriched = requestsData.map((r) => ({
@@ -146,18 +150,20 @@ export default function FriendsScreen() {
       }
 
       // Solicitudes enviadas por mí
-      const { data: sentData } = await supabase
+      const { data: sentData, error: sentError } = await supabase
         .from("friend_requests")
         .select("id, sender_id, receiver_id, status, created_at")
         .eq("sender_id", userId)
         .eq("status", "pending");
+      if (sentError) throw sentError;
 
       if (sentData && sentData.length > 0) {
         const receiverIds = sentData.map((r) => r.receiver_id);
-        const { data: receiverProfiles } = await supabase
+        const { data: receiverProfiles, error: receiverProfilesError } = await supabase
           .from("profiles")
           .select("id, username, display_name, avatar_url")
           .in("id", receiverIds);
+        if (receiverProfilesError) throw receiverProfilesError;
         const profileMap = new Map(receiverProfiles?.map((p) => [p.id, p]));
         setSentRequests(
           sentData.map((r) => ({
@@ -170,6 +176,7 @@ export default function FriendsScreen() {
       }
     } catch (err) {
       if (__DEV__) console.error("loadFriends error:", err);
+      Alert.alert("Couldn't load friends", "Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -183,24 +190,30 @@ export default function FriendsScreen() {
     const safe = search.trim().replace(/[(),."']/g, "");
 
     try {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .select("id, username, display_name, avatar_url")
         .or(`username.ilike.%${safe}%,display_name.ilike.%${safe}%`)
         .neq("id", session!.user.id)
         .limit(10);
+      if (error) throw error;
 
       setSearchResults(data ?? []);
     } catch (err) {
       if (__DEV__) console.error("Search error:", err);
+      Alert.alert("Search failed", "Check your connection and try again.");
     }
   }
 
   async function sendRequest(receiverId: string) {
-    const { error } = await supabase.from("friend_requests").insert({
-      sender_id: session!.user.id,
-      receiver_id: receiverId,
-    });
+    const { data: createdRequest, error } = await supabase
+      .from("friend_requests")
+      .insert({
+        sender_id: session!.user.id,
+        receiver_id: receiverId,
+      })
+      .select("id, sender_id, receiver_id, status, created_at")
+      .single();
 
     if (error) {
       if (error.code === "23505") {
@@ -213,11 +226,7 @@ export default function FriendsScreen() {
       setSentRequests((prev) => [
         ...prev,
         {
-          id: `tmp-${receiverId}`,
-          sender_id: session!.user.id,
-          receiver_id: receiverId,
-          status: "pending",
-          created_at: new Date().toISOString(),
+          ...createdRequest,
           receiver: profile,
         },
       ]);
@@ -226,39 +235,27 @@ export default function FriendsScreen() {
 
   async function cancelRequest(requestId: string) {
     try {
-      await supabase.from("friend_requests").delete().eq("id", requestId);
-      setSentRequests((prev) => prev.filter((r) => r.id !== requestId));
-    } catch (err) {
-      if (__DEV__) console.error("cancelRequest error:", err);
-    }
-  }
-
-  async function acceptRequest(requestId: string, senderId: string) {
-    try {
-      // Eliminar la solicitud
-      const { error: deleteError } = await supabase
+      const { error } = await supabase
         .from("friend_requests")
         .delete()
         .eq("id", requestId);
+      if (error) throw error;
+      setSentRequests((prev) => prev.filter((r) => r.id !== requestId));
+    } catch (err) {
+      if (__DEV__) console.error("cancelRequest error:", err);
+      Alert.alert("Error", "The friend request could not be cancelled.");
+    }
+  }
 
-      if (deleteError) {
-        if (__DEV__) console.error("Delete error:", deleteError);
-        Alert.alert(
-          "Error",
-          `Failed to delete request: ${deleteError.message}`,
-        );
-        return;
-      }
+  async function acceptRequest(requestId: string) {
+    try {
+      const { error } = await supabase.rpc("accept_friend_request", {
+        p_request_id: requestId,
+      });
 
-      // Agregar amigos
-      const { error: insertError } = await supabase.from("friends").insert([
-        { user_id: session!.user.id, friend_id: senderId },
-        { user_id: senderId, friend_id: session!.user.id },
-      ]);
-
-      if (insertError) {
-        if (__DEV__) console.error("Insert error:", insertError);
-        Alert.alert("Error", `Failed to add friend: ${insertError.message}`);
+      if (error) {
+        if (__DEV__) console.error("Accept request error:", error);
+        Alert.alert("Error", `Failed to add friend: ${error.message}`);
         return;
       }
 
@@ -310,37 +307,12 @@ export default function FriendsScreen() {
         style: "destructive",
         onPress: async () => {
           try {
-            const me = session!.user.id;
-
-            // Always remove the current user's row first.
-            const { error: ownDeleteError } = await supabase
+            const { error } = await supabase
               .from("friends")
               .delete()
-              .eq("user_id", me)
+              .eq("user_id", session!.user.id)
               .eq("friend_id", friendId);
-
-            if (ownDeleteError) {
-              Alert.alert(
-                "Error",
-                `Failed to remove friend: ${ownDeleteError.message}`,
-              );
-              return;
-            }
-
-            // Try to remove the mirrored row too (may be blocked by strict RLS).
-            const { error: mirrorDeleteError } = await supabase
-              .from("friends")
-              .delete()
-              .eq("user_id", friendId)
-              .eq("friend_id", me);
-
-            if (mirrorDeleteError) {
-              if (__DEV__)
-                console.warn(
-                  "Mirror row cleanup failed:",
-                  mirrorDeleteError.message,
-                );
-            }
+            if (error) throw error;
 
             await loadFriends();
           } catch (err) {
@@ -649,7 +621,7 @@ export default function FriendsScreen() {
                         <View style={styles.actions}>
                           <TouchableOpacity
                             style={styles.acceptBtn}
-                            onPress={() => acceptRequest(req.id, req.sender_id)}
+                            onPress={() => acceptRequest(req.id)}
                           >
                             <Ionicons name="checkmark" size={16} color="#fff" />
                           </TouchableOpacity>

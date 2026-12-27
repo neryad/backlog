@@ -9,13 +9,22 @@ type Props = {
   entry: GameEntry;
   platformName?: string;
   appName?: string;
+  format?: GameShareCardFormat;
 };
+
+export type GameShareCardFormat = "square" | "story";
 
 export function GameShareCard({
   entry,
   platformName,
   appName = APP_NAME,
+  format = "square",
 }: Props) {
+  const isStory = format === "story";
+  const [cardWidth, setCardWidth] = React.useState(0);
+  const storyCardStyle = isStory
+    ? { minHeight: cardWidth > 0 ? (cardWidth * 16) / 9 : 600 }
+    : undefined;
   const game = entry.game;
   const status = GAME_STATUS_THEMES[entry.status];
   const hours = Number.isFinite(entry.hoursPlayed) ? entry.hoursPlayed : 0;
@@ -75,11 +84,18 @@ export function GameShareCard({
     <View
       style={[
         styles.card,
+        storyCardStyle,
         {
           backgroundColor: status.gradientBottom,
           borderColor: status.accent,
         },
       ]}
+      onLayout={(event) => {
+        if (isStory) {
+          const width = event.nativeEvent.layout.width;
+          setCardWidth((current) => (current === width ? current : width));
+        }
+      }}
     >
       <View
         style={[
@@ -101,21 +117,21 @@ export function GameShareCard({
         </View>
       </View>
 
-      <View style={styles.contentRow}>
+      <View style={[styles.contentRow, isStory && styles.storyContentRow]}>
         {game?.coverUrl ? (
           <Image
             source={{ uri: game.coverUrl }}
-            style={styles.cover}
+            style={[styles.cover, isStory && styles.storyCover]}
             contentFit="cover"
           />
         ) : (
-          <View style={styles.coverPlaceholder}>
+          <View style={[styles.coverPlaceholder, isStory && styles.storyCover]}>
             <Text style={styles.coverPlaceholderText}>NO COVER</Text>
           </View>
         )}
 
-        <View style={styles.infoCol}>
-          <Text style={styles.title} numberOfLines={2}>
+        <View style={[styles.infoCol, isStory && styles.storyInfoCol]}>
+          <Text style={styles.title} numberOfLines={isStory ? 3 : 2}>
             {game?.title ?? "Unknown Game"}
           </Text>
           <Text style={styles.meta}>{platformName ?? "Unknown platform"}</Text>
@@ -136,7 +152,7 @@ export function GameShareCard({
         </View>
       </View>
 
-      <Text numberOfLines={2} style={styles.footerText}>
+      <Text style={styles.footerText}>
         {entry.notes?.trim()
           ? entry.notes
           : "Logged, rated, and ready to share."}
@@ -212,11 +228,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     gap: spacing.md,
   },
+  storyContentRow: {
+    flexDirection: "column",
+    alignItems: "center",
+    gap: spacing.sm,
+  },
+  storyInfoCol: {
+    alignSelf: "stretch",
+  },
   cover: {
     width: 126,
     height: 168,
     borderRadius: radius.md,
     backgroundColor: colors.cardElevated,
+  },
+  storyCover: {
+    width: 112,
+    height: 150,
   },
   coverPlaceholder: {
     width: 126,

@@ -21,6 +21,8 @@ type UIStore = {
   setHasHydrated: (state: boolean) => void;
   restoreVersion: number;
   bumpRestoreVersion: () => void;
+  isLibrarySyncing: boolean;
+  setLibrarySyncing: (syncing: boolean) => void;
 };
 
 export const useUIStore = create<UIStore>()(
@@ -40,6 +42,8 @@ export const useUIStore = create<UIStore>()(
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
       restoreVersion: 0,
       bumpRestoreVersion: () => set((s) => ({ restoreVersion: s.restoreVersion + 1 })),
+      isLibrarySyncing: false,
+      setLibrarySyncing: (isLibrarySyncing) => set({ isLibrarySyncing }),
     }),
     {
       name: "playlogged-ui-store",

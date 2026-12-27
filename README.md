@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="./assets/icons/ios-dark.jpg" alt="Playlogged Logo" width="120" height="120" style="border-radius: 24px;" />
+<img src="./assets/icons/ios-dark.png" alt="Playlogged Logo" width="120" height="120" style="border-radius: 24px;" />
 
 # Playlogged
 
@@ -12,7 +12,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-lightgrey?style=flat)](https://expo.dev)
-[![Version](https://img.shields.io/badge/Version-1.6.0-brightgreen?style=flat)](./app.json)
+[![Version](https://img.shields.io/badge/Version-1.8.0-brightgreen?style=flat)](./app.json)
 
 </div>
 
@@ -41,12 +41,13 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 - 🎲 **Next to Play** — Break analysis paralysis with three pick strategies: Random, Oldest Added, or Top Rated
 - 📊 **Stats screen** — Total games, hours played, average rating, completion rate, breakdown by status, and a monthly recap
 - 🌑 **Dark mode UI** — Easy on the eyes for late-night sessions
-- 📴 **Offline-first** — Your local data lives on your device via SQLite
+- 📴 **Offline-first** — Your local data lives on your device via SQLite and remains available after signing out
 
 ### Social & Cloud (optional account)
 - 🔐 **Account system** — Optional sign-up/login powered by Supabase Auth
-- ☁️ **Cloud sync** — Automatically back up your backlog to Supabase when logged in
-- 🔄 **Restore from Cloud** — Pull your cloud data to a new device with one tap
+- ☁️ **Two-way cloud sync** — Merge local and cloud changes on sign-in, app resume, and while the app is active
+- 🔄 **Sync with Cloud** — Merge libraries without replacing local games; pending offline edits and deletions retry automatically
+- 🧹 **Duplicate prevention** — Keep one entry for each IGDB game and platform while preserving notes and playtime during merge
 - 👥 **Friends** — Search users, send and accept friend requests, manage your friends list
 - 🌐 **Public profiles** — View any user's public backlog at `@username`
 - 🎮 **Gaming IDs** — Save and display your PSN, Xbox Gamertag, Nintendo Switch code, Steam, and Epic Games IDs on your profile
@@ -58,7 +59,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
   - **Stats Card** — Overall progress snapshot with monthly recap (games added, completed, top pick)
   - **Backlog Card** — Top 3 games you're tracking right now
   - **Gaming IDs Card** — All your platform handles in one card
-  - **Game Card** — Individual game highlight
+  - **Game Card** — Individual game highlight in Square and 9:16 Story formats, including the full review
 - 🎨 **3 visual themes** — Choose between **Minimal**, **Neon**, or **Retro** for Backlog and Gaming ID cards
 
 ---
@@ -89,7 +90,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org) **18+**
+- [Node.js](https://nodejs.org) **22+**
 - [Expo CLI](https://docs.expo.dev/get-started/installation/)
 - [EAS CLI](https://docs.expo.dev/eas/) (for production builds)
 - A [Twitch Developer](https://dev.twitch.tv/console) account (for IGDB API credentials)
@@ -148,8 +149,9 @@ eas build --profile production --platform android
 
 ### 3.2 Account deletion backend (optional)
 
-The app can invoke a `delete-account` Edge Function to permanently remove cloud account data while keeping local SQLite data untouched.
-If you do not use Edge Functions yet, the app falls back to client-side cloud data cleanup.
+The app invokes a `delete-account` Edge Function to permanently remove cloud
+account data, then removes that account's partition from local SQLite. Other
+local accounts are left untouched.
 
 Function source:
 - `supabase/functions/delete-account/index.ts`
@@ -286,10 +288,11 @@ The community ranking feature requires additional database objects:
 ```
 
 To enable automatic weekly snapshots (rank change tracking):
-1. Enable `pg_cron` and `pg_net` extensions in Supabase Dashboard → Database → Extensions
-2. Deploy the Edge Function: `supabase functions deploy weekly-snapshot --no-verify-jwt`
-3. Set the `CRON_SECRET` secret in Supabase Dashboard → Edge Functions → Secrets
-4. Run the cron schedule: see `supabase/migrations/20260607000001_schedule_weekly_snapshot.sql`
+1. Enable `pg_cron` in Supabase Dashboard → Database → Extensions
+2. Run the cron schedule in `supabase/migrations/20260607000001_schedule_weekly_snapshot.sql`
+
+The snapshot is written directly inside Postgres. No bearer token or publicly
+invokable Edge Function is required.
 
 ### Step 4 — Connect the app
 
@@ -388,7 +391,7 @@ playlogged/
 ├── supabase/
 │   ├── functions/
 │   │   ├── delete-account/       # Edge function for account deletion
-│   │   └── weekly-snapshot/      # Edge function for community ranking snapshots
+│   │   └── weekly-snapshot/      # Retired endpoint kept as an HTTP 410 response
 │   └── migrations/               # Database migrations
 ├── app.json
 ├── eas.json

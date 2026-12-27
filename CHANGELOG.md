@@ -3,6 +3,58 @@
 All notable changes to Playlogged are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.8.0] - 2026-12-27
+
+### Added
+- Individual game share cards now support Square and 9:16 Story formats; full reviews are included in the exported image.
+- Home shows loading and syncing states while the account session and cloud library are restored.
+- Supabase deletion tombstones keep deleted entries from reappearing on another device.
+
+### Changed
+- Cloud sync now merges local and remote libraries, resolves same-game/same-platform duplicates, and preserves merged notes and playtime.
+- Local account data remains available on the device after signing out; signing into another account keeps its library separate.
+- The former destructive “Restore from Cloud” action is now “Sync with Cloud” and does not replace local data.
+
+### Fixed
+- Local games added before login or while signed out are claimed by the same account on the next sign-in and synced to the cloud.
+- Startup no longer briefly shows an empty Home while the saved session and local account partition are being restored.
+- Public profile headers no longer expose the internal `profile/[username]` route while loading.
+- Adding the same IGDB game on the same platform no longer creates another library entry.
+
+### Supabase
+- Apply the new `game_entry_deletions` migrations before releasing the app so cross-device deletions remain consistent.
+
+## [1.7.0] - 2026-12-08
+
+### Added
+- Password recovery accepts the code from the email, so it works without opening a deep link.
+- Auth confirmation and recovery links are routed back to the app instead of external browsers.
+- Local SQLite entries are partitioned by account to prevent cross-account data exposure.
+- Supabase sessions are encrypted outside SecureStore's size limit with the key protected by SecureStore.
+- IGDB searches sanitize proxy query syntax and abort after ten seconds.
+- Friend requests are accepted atomically through a validated database RPC.
+- Profile privacy and ownership RLS policies are consolidated and optimized.
+- Weekly ranking snapshots run directly in Postgres, removing the committed cron bearer secret.
+- Node.js runtime pinned to version 22.
+- New PNG app icons for iOS dark/light/tinted modes and Android adaptive icons.
+- New "Staging" build profile isolated from "Development" and "Production".
+
+### Fixed
+- Password recovery now returns to the app and provides a new-password screen.
+- Cloud restore is paginated, lossless, transactional, and scoped to the active account.
+- Friend request cancellation keeps the real server ID; friendship removal is atomic.
+- Status changes record start/completion dates and sync from swipe and Next to Play actions.
+- Data exports use temporary cache files and are removed after sharing.
+- New reviews remain public by default with explicit per-game privacy guidance.
+- Expo SDK 55 packages, iOS icon formats, Node runtime, staging isolation, and app versions are aligned.
+- Account deletion relies on database cascades instead of ignoring partial cleanup failures.
+- Community ranking counts at most one latest rating per user and game.
+- Database constraints reject invalid ratings, hours, statuses, and self-relations.
+- Sharing card size options are now represented correctly in TypeScript.
+
+### Changed
+- Refreshed UI across Home, Discover, Stats, and Share surfaces.
+
 ## [1.6.0] - 2026-07-12
 ### Added
 - **Informed consent screen** — New collapsible "Data & Privacy" section in the registration form explaining exactly what data is synced to the cloud, with a mandatory consent checkbox before account creation

@@ -871,7 +871,7 @@ import {
   MonthlyRecap,
 } from "../../src/db/queries/stats";
 import { colors, spacing, radius } from "../../src/constants/theme";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { StatsShareCard } from "../../src/components/StatsShareCard";
 import { shareViewAsImage } from "../../src/utils/share";
 import { fontFamily } from "../../src/constants/typography";

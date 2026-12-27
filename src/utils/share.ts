@@ -5,6 +5,8 @@ import { captureRef } from "react-native-view-shot";
 
 type ShareOptions = {
   dialogTitle: string;
+  width?: number;
+  height?: number;
   unavailableMessage?: string;
   errorMessage?: string;
 };
@@ -13,7 +15,10 @@ export async function shareViewAsImage(
   ref: RefObject<View | null>,
   options: ShareOptions,
 ) {
-  const uri = await captureViewImageUri(ref);
+  const uri = await captureViewImageUri(ref, {
+    width: options.width,
+    height: options.height,
+  });
   if (!uri) return false;
 
   try {
@@ -50,6 +55,7 @@ export async function shareViewAsImage(
 
 export async function captureViewImageUri(
   ref: RefObject<View | null>,
+  size?: { width?: number; height?: number },
 ) {
   if (!ref.current) return null;
 
@@ -58,6 +64,8 @@ export async function captureViewImageUri(
       format: "png",
       quality: 1,
       result: "tmpfile",
+      width: size?.width,
+      height: size?.height,
     });
 
     return uri;
