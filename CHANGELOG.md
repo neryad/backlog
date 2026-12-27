@@ -3,12 +3,20 @@
 All notable changes to Playlogged are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Seasonal “Your Year in Games” recap with swipe-through story slides, an all-in-one summary card, and shareable 9:16 images; live preview from December 27, then final recap through February 5.
+- Yearly recap now includes the most common IGDB genre, with genres saved locally and synced to Supabase; existing library games are backfilled from IGDB when online.
+- Private web admin dashboard with aggregate usage metrics and inactivity review filters.
+
+### Supabase
+- Apply the `game_genres` migration and deploy the `admin-metrics` Edge Function before release.
+
 ## [1.8.0] - 2026-12-27
 
 ### Added
 - Individual game share cards now support Square and 9:16 Story formats; full reviews are included in the exported image.
-- Seasonal “Your Year in Games” recap with swipe-through story slides, an all-in-one summary card, and shareable 9:16 images; live preview from December 27, then final recap through February 5.
-- Yearly recap now includes the most common IGDB genre, with genres saved locally and synced to Supabase; existing library games are backfilled from IGDB when online.
 - Home shows loading and syncing states while the account session and cloud library are restored.
 - Supabase deletion tombstones keep deleted entries from reappearing on another device.
 
@@ -25,7 +33,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Supabase
 - Apply the new `game_entry_deletions` migrations before releasing the app so cross-device deletions remain consistent.
-- Apply the `game_genres` migration before releasing so genre metadata can sync to Supabase.
 
 ## [1.7.0] - 2026-12-08
 
