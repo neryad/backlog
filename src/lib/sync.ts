@@ -21,7 +21,7 @@ type CloudDeletion = {
 
 const PAGE_SIZE = 500;
 const CLOUD_ENTRY_COLUMNS =
-  "id,user_id,igdb_id,title,cover_url,summary,release_year,platform_id,status,personal_rating,hours_played,notes,is_public,created_at,updated_at,started_at,completed_at";
+  "id,user_id,igdb_id,title,cover_url,summary,release_year,game_genres,platform_id,status,personal_rating,hours_played,notes,is_public,created_at,updated_at,started_at,completed_at";
 
 function entryToRow(entry: GameEntry, userId: string) {
   return {
@@ -32,6 +32,7 @@ function entryToRow(entry: GameEntry, userId: string) {
     cover_url: entry.game?.coverUrl ?? null,
     summary: entry.game?.summary ?? null,
     release_year: entry.game?.releaseYear ?? null,
+    game_genres: entry.game?.genres ?? [],
     platform_id: entry.platformId ?? null,
     status: entry.status,
     personal_rating: entry.personalRating ?? null,

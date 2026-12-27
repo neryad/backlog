@@ -9,9 +9,11 @@ import {
   Text,
   View,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, radius, spacing } from "../constants/theme";
 import { fontFamily, fontSize } from "../constants/typography";
 import type { UpdateCheckResult } from "../hooks/useAppUpdateCheck";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 type Props = Pick<
   UpdateCheckResult,
@@ -19,6 +21,7 @@ type Props = Pick<
 >;
 
 export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissModal }: Props) {
+  const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(400)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
 
@@ -62,14 +65,30 @@ export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissM
       onRequestClose={isForceUpdate ? undefined : dismissModal}
     >
       <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]}>
-        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
+        <Animated.View
+          style={[
+            styles.sheet,
+            {
+              paddingBottom:
+                Platform.OS === "android"
+                  ? Math.max(insets.bottom, 48) + spacing.md
+                  : Math.max(insets.bottom, 36),
+              transform: [{ translateY }],
+            },
+          ]}
+        >
           <View style={styles.handle} />
 
           {/* Purple glow bar */}
           <View style={styles.accentBar} />
 
           <View style={styles.content}>
-            <Text style={styles.emoji}>🚀</Text>
+            <View style={styles.heroIcon} accessibilityElementsHidden>
+              <Ionicons name="trophy" size={48} color={colors.primary} />
+              <View style={styles.levelUpBadge}>
+                <Ionicons name="arrow-up" size={16} color={colors.primaryForeground} />
+              </View>
+            </View>
 
             <Text style={styles.title}>New version available</Text>
 
@@ -124,7 +143,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     overflow: "hidden",
-    paddingBottom: Platform.OS === "ios" ? 36 : 24,
   },
   handle: {
     width: 36,
@@ -152,9 +170,25 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     alignItems: "center",
   },
-  emoji: {
-    fontSize: 52,
+  heroIcon: {
+    width: 64,
+    height: 64,
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: spacing.sm,
+  },
+  levelUpBadge: {
+    position: "absolute",
+    right: 0,
+    bottom: 1,
+    width: 25,
+    height: 25,
+    borderRadius: radius.full,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.card,
   },
   title: {
     fontFamily: fontFamily.displayBold,

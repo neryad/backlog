@@ -876,6 +876,9 @@ import { StatsShareCard } from "../../src/components/StatsShareCard";
 import { shareViewAsImage } from "../../src/utils/share";
 import { fontFamily } from "../../src/constants/typography";
 import AboutModal from "../../src/features/about/AboutModal";
+import { YearlyRecapCard } from "../../src/features/yearly-recap/YearlyRecapCard";
+import { YearlyRecapModal } from "../../src/features/yearly-recap/YearlyRecapModal";
+import { useYearlyRecap } from "../../src/features/yearly-recap/useYearlyRecap";
 
 const STATUS_META: Record<
   string,
@@ -917,6 +920,8 @@ export default function StatsScreen() {
   const [showAbout, setShowAbout] = useState(false);
   const [stats, setStats] = useState<BacklogStats | null>(null);
   const [monthlyRecap, setMonthlyRecap] = useState<MonthlyRecap | null>(null);
+  const { recap: yearlyRecap, isPreview: isYearlyRecapPreview } = useYearlyRecap();
+  const [showYearlyRecap, setShowYearlyRecap] = useState(false);
 
   const shareCardRef = useRef<View>(null);
   const [isSharing, setIsSharing] = useState(false);
@@ -972,6 +977,16 @@ export default function StatsScreen() {
         <StatCard label="Avg Rating" value={stats.avgRating || "—"} />
         <StatCard label="Completion" value={`${stats.completionRate}%`} />
       </View>
+
+      {yearlyRecap && (
+        <View style={{ marginHorizontal: -spacing.md }}>
+          <YearlyRecapCard
+            recap={yearlyRecap}
+            isPreview={isYearlyRecapPreview}
+            onPress={() => setShowYearlyRecap(true)}
+          />
+        </View>
+      )}
 
       {/* 📊 BREAKDOWN */}
       <View style={styles.section}>
@@ -1038,6 +1053,12 @@ export default function StatsScreen() {
       </View>
     </ScrollView>
     <AboutModal visible={showAbout} onClose={() => setShowAbout(false)} />
+    <YearlyRecapModal
+      visible={showYearlyRecap}
+      recap={yearlyRecap}
+      isPreview={isYearlyRecapPreview}
+      onClose={() => setShowYearlyRecap(false)}
+    />
     </>
   );
 }

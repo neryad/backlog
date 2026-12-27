@@ -472,6 +472,9 @@ import { fontFamily } from "../../src/constants/typography";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
 import { useAuthStore } from "../../src/store/auth.store";
 import { syncSingleEntry } from "../../src/lib/sync";
+import { YearlyRecapCard } from "../../src/features/yearly-recap/YearlyRecapCard";
+import { YearlyRecapModal } from "../../src/features/yearly-recap/YearlyRecapModal";
+import { useYearlyRecap } from "../../src/features/yearly-recap/useYearlyRecap";
 
 const FAB_SIZE = 48;
 
@@ -505,12 +508,14 @@ export default function BacklogScreen() {
   const { games: allGames, loading, reload } = useBacklog("all");
   const showLibraryLoader =
     allGames.length === 0 && (loading || isAuthLoading || isLibrarySyncing);
+  const { recap: yearlyRecap, isPreview: isYearlyRecapPreview } = useYearlyRecap();
 
   const numColumns = isTablet ? 2 : 1;
 
   const [showAbout, setShowAbout] = useState(false);
   const [showNextToPlay, setShowNextToPlay] = useState(false);
   const [showShareModal, setShowShareModal] = useState(false);
+  const [showYearlyRecap, setShowYearlyRecap] = useState(false);
 
   const [toastMessage, setToastMessage] = useState("");
   const toastOpacity = useRef(new Animated.Value(0)).current;
@@ -678,6 +683,13 @@ export default function BacklogScreen() {
         </View>
       ) : (
         <>
+          {yearlyRecap && (
+            <YearlyRecapCard
+              recap={yearlyRecap}
+              isPreview={isYearlyRecapPreview}
+              onPress={() => setShowYearlyRecap(true)}
+            />
+          )}
           {isLibrarySyncing && allGames.length > 0 && (
             <View style={styles.syncBanner}>
               <ActivityIndicator size="small" color={colors.primary} />
@@ -799,6 +811,12 @@ export default function BacklogScreen() {
       />
 
       <AboutModal visible={showAbout} onClose={() => setShowAbout(false)} />
+      <YearlyRecapModal
+        visible={showYearlyRecap}
+        recap={yearlyRecap}
+        isPreview={isYearlyRecapPreview}
+        onClose={() => setShowYearlyRecap(false)}
+      />
     </GestureHandlerRootView>
   );
 }

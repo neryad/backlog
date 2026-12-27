@@ -20,6 +20,7 @@ export type Game = {
   coverUrl: string | null;
   summary: string | null;
   releaseYear: number | null;
+  genres: string[];
 };
 
 export type GameEntry = {
