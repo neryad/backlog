@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { getWeekStartISO } from "../../utils/week";
 
+const RANKING_METHOD = "bayesian-v1";
+
 export type CommunityReview = {
   igdb_id: number;
   personal_rating: number;
@@ -30,6 +32,7 @@ export type CommunityGameDetail = {
   reviews: CommunityReview[];
   previousRank: number | null;
   change: number | null;
+  hasPreviousSnapshot: boolean;
 };
 
 export function useCommunityGameDetail(igdbId: number) {
@@ -60,16 +63,18 @@ export function useCommunityGameDetail(igdbId: number) {
         new Date(Date.now() - 7 * 24 * 60 * 60 * 1000),
       );
 
-      const { data: prev } = await supabase
+      const { data: previousSnapshots } = await supabase
         .from("community_rank_snapshots")
-        .select("rank")
-        .eq("igdb_id", igdbId)
+        .select("igdb_id, rank")
         .eq("week_start", lastWeekStart)
-        .maybeSingle();
+        .eq("ranking_method", RANKING_METHOD)
+        .limit(100);
 
-      const previousRank = prev?.rank ?? null;
+      const previous = previousSnapshots?.find((snapshot) => snapshot.igdb_id === igdbId);
+      const previousRank = previous?.rank ?? null;
       const change =
         previousRank !== null ? previousRank - ranking.rank : null;
+      const hasPreviousSnapshot = (previousSnapshots ?? []).length > 0;
 
       return {
         game: {
@@ -81,6 +86,7 @@ export function useCommunityGameDetail(igdbId: number) {
         reviews: (reviews ?? []) as CommunityReview[],
         previousRank,
         change,
+        hasPreviousSnapshot,
       };
     },
     enabled: Number.isFinite(igdbId) && igdbId > 0,

@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "../../lib/supabase";
 import { getWeekStartISO } from "../../utils/week";
 
+const RANKING_METHOD = "bayesian-v1";
+
 export type CommunityRankingRow = {
   igdb_id: number;
   title: string;
@@ -11,6 +13,7 @@ export type CommunityRankingRow = {
   rank: number;
   previousRank: number | null;
   change: number | null;
+  hasPreviousSnapshot: boolean;
 };
 
 export function useCommunityRanking() {
@@ -33,19 +36,21 @@ export function useCommunityRanking() {
       const { data: prev, error: e2 } = await supabase
         .from("community_rank_snapshots")
         .select("igdb_id, rank")
-        .eq("week_start", lastWeekStart);
+        .eq("week_start", lastWeekStart)
+        .eq("ranking_method", RANKING_METHOD);
 
       if (e2) throw e2;
 
       const prevMap = new Map<number, number>(
         (prev ?? []).map((p) => [p.igdb_id, p.rank]),
       );
+      const hasPreviousSnapshot = (prev ?? []).length > 0;
 
       return current.map((row) => {
         const previousRank = prevMap.get(row.igdb_id) ?? null;
         const change =
           previousRank !== null ? previousRank - row.rank : null;
-        return { ...row, previousRank, change };
+        return { ...row, previousRank, change, hasPreviousSnapshot };
       });
     },
     staleTime: 5 * 60 * 1000,

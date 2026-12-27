@@ -50,7 +50,11 @@ export function RankingListItem({ row, onPress }: Props) {
         </View>
       </View>
 
-      <RankBadge change={row.change} size="sm" />
+      <RankBadge
+        change={row.change}
+        showNew={row.hasPreviousSnapshot}
+        size="sm"
+      />
     </TouchableOpacity>
   );
 }
