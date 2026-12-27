@@ -35,6 +35,7 @@ yarn-error.*
 .env.*
 !.env.example
 .env*.local
+/admin/config.js
 
 # typescript
 *.tsbuildinfo

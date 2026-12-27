@@ -285,6 +285,14 @@ Apply pending migrations before releasing. The `game_genres` migration stores
 IGDB genres in Supabase; existing local library games are backfilled from IGDB
 when the yearly recap is active and the device is online.
 
+### Admin dashboard
+
+The separate static admin dashboard lives in [`admin/`](admin/README.md). It
+shows aggregate usage and library metrics plus an inactivity review list after
+a Supabase user is explicitly given the `admin` app metadata role. Deploy its
+`admin-metrics` Edge Function before using it; the service-role key stays inside
+Supabase. Inactivity is a review signal and never triggers account deletion.
+
 ### Step 3 — Community Ranking migrations
 
 The community ranking feature requires additional database objects:

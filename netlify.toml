@@ -1,0 +1,7 @@
+[build]
+  base = "admin"
+  command = "node build.mjs"
+  publish = "."
+
+[build.environment]
+  NODE_VERSION = "22"
