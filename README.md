@@ -12,7 +12,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-lightgrey?style=flat)](https://expo.dev)
-[![Version](https://img.shields.io/badge/Version-1.7.0-brightgreen?style=flat)](./app.json)
+[![Version](https://img.shields.io/badge/Version-1.8.0-brightgreen?style=flat)](./app.json)
 
 </div>
 
@@ -41,12 +41,13 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 - 🎲 **Next to Play** — Break analysis paralysis with three pick strategies: Random, Oldest Added, or Top Rated
 - 📊 **Stats screen** — Total games, hours played, average rating, completion rate, breakdown by status, and a monthly recap
 - 🌑 **Dark mode UI** — Easy on the eyes for late-night sessions
-- 📴 **Offline-first** — Your local data lives on your device via SQLite
+- 📴 **Offline-first** — Your local data lives on your device via SQLite and remains available after signing out
 
 ### Social & Cloud (optional account)
 - 🔐 **Account system** — Optional sign-up/login powered by Supabase Auth
-- ☁️ **Cloud sync** — Automatically back up your backlog to Supabase when logged in
-- 🔄 **Restore from Cloud** — Pull your cloud data to a new device with one tap
+- ☁️ **Two-way cloud sync** — Merge local and cloud changes on sign-in, app resume, and while the app is active
+- 🔄 **Sync with Cloud** — Merge libraries without replacing local games; pending offline edits and deletions retry automatically
+- 🧹 **Duplicate prevention** — Keep one entry for each IGDB game and platform while preserving notes and playtime during merge
 - 👥 **Friends** — Search users, send and accept friend requests, manage your friends list
 - 🌐 **Public profiles** — View any user's public backlog at `@username`
 - 🎮 **Gaming IDs** — Save and display your PSN, Xbox Gamertag, Nintendo Switch code, Steam, and Epic Games IDs on your profile
@@ -58,7 +59,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
   - **Stats Card** — Overall progress snapshot with monthly recap (games added, completed, top pick)
   - **Backlog Card** — Top 3 games you're tracking right now
   - **Gaming IDs Card** — All your platform handles in one card
-  - **Game Card** — Individual game highlight
+  - **Game Card** — Individual game highlight in Square and 9:16 Story formats, including the full review
 - 🎨 **3 visual themes** — Choose between **Minimal**, **Neon**, or **Retro** for Backlog and Gaming ID cards
 
 ---

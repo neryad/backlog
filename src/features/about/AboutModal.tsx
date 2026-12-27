@@ -332,7 +332,7 @@ export default function AboutModal({ visible, onClose }: Props) {
                     }
                   >
                     <Text style={styles.primaryBtnText}>
-                      Restore from Cloud
+                      Sync with Cloud
                     </Text>
                   </TouchableOpacity>
 

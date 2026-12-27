@@ -1,7 +1,7 @@
 import "react-native-get-random-values";
 import { useEffect, useState } from "react";
 import { Stack, useRouter } from "expo-router";
-import { Alert, Linking, Text } from "react-native";
+import { Alert, AppState, Linking, Text } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { initializeDatabase, setActiveOwner } from "../src/db/schema";
 import { colors } from "../src/constants/theme";
@@ -32,6 +32,7 @@ export default function RootLayout() {
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
   const { setSession } = useAuthStore();
+  const session = useAuthStore((state) => state.session);
   const { hasSeenOnboarding, _hasHydrated } = useUIStore();
   const bumpRestoreVersion = useUIStore((state) => state.bumpRestoreVersion);
   const router = useRouter();
@@ -89,9 +90,9 @@ export default function RootLayout() {
         // Only a session restored from this installation may claim legacy rows.
         // A different account signing in later always receives its own partition.
         setActiveOwner(user.id, { claimLegacy: true });
+        void syncBacklogToSupabase(user.id);
         setSession(session);
         bumpRestoreVersion();
-        void syncBacklogToSupabase(user.id);
       }
     }
 
@@ -100,17 +101,20 @@ export default function RootLayout() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      // restoreSession owns INITIAL_SESSION: it validates the user and sets
+      // the SQLite owner before marking auth as ready. Publishing this event
+      // here first lets Home query the temporary legacy owner and flash empty.
+      if (_event === "INITIAL_SESSION") return;
+
       if (_event === "SIGNED_OUT") {
         setActiveOwner(null);
         bumpRestoreVersion();
       } else if (_event === "SIGNED_IN" && session?.user?.id) {
-        setActiveOwner(session.user.id);
+        setActiveOwner(session.user.id, { claimLegacy: true });
         bumpRestoreVersion();
-      }
-      setSession(session);
-      if (_event === "SIGNED_IN" && session?.user?.id) {
         void syncBacklogToSupabase(session.user.id);
       }
+      setSession(session);
     });
 
     return () => {
@@ -118,6 +122,28 @@ export default function RootLayout() {
       subscription.unsubscribe();
     };
   }, [bumpRestoreVersion, setSession]);
+
+  // Retry queued local writes when the app resumes or while it remains open.
+  // This also handles a connection that returns after an offline edit.
+  useEffect(() => {
+    const userId = session?.user.id;
+    if (!isSupabaseConfigured || !userId) return;
+
+    const syncIfActive = () => {
+      if (AppState.currentState === "active") {
+        void syncBacklogToSupabase(userId);
+      }
+    };
+    const interval = setInterval(syncIfActive, 30_000);
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") void syncBacklogToSupabase(userId);
+    });
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, [session?.user.id]);
 
   useEffect(() => {
     async function handleUrl(url: string | null) {
@@ -189,7 +215,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding" options={{ headerShown: false, animation: "fade" }} />
           <Stack.Screen
             name="profile/[username]"
-            options={{ headerShown: true }}
+            options={{ headerShown: true, title: "Profile" }}
           />
           <Stack.Screen
             name="profile/edit-platforms"

@@ -489,6 +489,7 @@ type FeedItem =
 export default function BacklogScreen() {
   const router = useRouter();
   const session = useAuthStore((state) => state.session);
+  const isAuthLoading = useAuthStore((state) => state.isLoading);
   const { isTablet } = useDeviceSize();
   const {
     activeFilter,
@@ -498,9 +499,12 @@ export default function BacklogScreen() {
     setSortBy,
     setShareTemplate,
   } = useUIStore();
+  const isLibrarySyncing = useUIStore((state) => state.isLibrarySyncing);
   const navigation = useNavigation();
   const { bottom: safeBottom } = useSafeAreaInsets();
   const { games: allGames, loading, reload } = useBacklog("all");
+  const showLibraryLoader =
+    allGames.length === 0 && (loading || isAuthLoading || isLibrarySyncing);
 
   const numColumns = isTablet ? 2 : 1;
 
@@ -667,12 +671,19 @@ export default function BacklogScreen() {
 
   return (
     <GestureHandlerRootView style={styles.container}>
-      {loading ? (
+      {showLibraryLoader ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingText}>Loading your library...</Text>
         </View>
       ) : (
         <>
+          {isLibrarySyncing && allGames.length > 0 && (
+            <View style={styles.syncBanner}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.syncBannerText}>Syncing cloud library...</Text>
+            </View>
+          )}
           {allGames.length > 0 && (
             <View style={styles.controls}>
               <FilterBar
@@ -802,6 +813,24 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+  },
+  loadingText: {
+    color: colors.foregroundMuted,
+    marginTop: spacing.sm,
+  },
+
+  syncBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  syncBannerText: {
+    color: colors.foregroundMuted,
+    fontSize: 12,
   },
 
   controls: {

@@ -18,7 +18,10 @@ import { useGameDetail } from "../../src/features/game-detail/useGameDetail";
 import { GameStatus } from "../../src/types/game";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { PLATFORMS } from "../../src/constants/platforms";
-import { GameShareCard } from "../../src/components/GameShareCard";
+import {
+  GameShareCard,
+  type GameShareCardFormat,
+} from "../../src/components/GameShareCard";
 import { shareViewAsImage } from "../../src/utils/share";
 import { fontFamily } from "../../src/constants/typography";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
@@ -58,6 +61,7 @@ export default function GameDetailScreen() {
   const [hoursValue, setHoursValue] = useState("");
   const [isSharing, setIsSharing] = useState(false);
   const [savingHours, setSavingHours] = useState(false);
+  const [shareFormat, setShareFormat] = useState<GameShareCardFormat>("square");
 
   const game = entry?.game;
   const platform = entry
@@ -368,9 +372,43 @@ export default function GameDetailScreen() {
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Share</Text>
 
+        <View style={styles.shareFormatRow}>
+          {([
+            { value: "square", label: "Square" },
+            { value: "story", label: "Story 9:16" },
+          ] as const).map((option) => {
+            const selected = shareFormat === option.value;
+            return (
+              <TouchableOpacity
+                key={option.value}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+                style={[
+                  styles.shareFormatChip,
+                  selected && styles.shareFormatChipSelected,
+                ]}
+                onPress={() => setShareFormat(option.value)}
+              >
+                <Text
+                  style={[
+                    styles.shareFormatText,
+                    selected && styles.shareFormatTextSelected,
+                  ]}
+                >
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         <View style={styles.sharePreview}>
           <View ref={shareCardRef} collapsable={false}>
-            <GameShareCard entry={entry} platformName={platform?.name} />
+            <GameShareCard
+              entry={entry}
+              platformName={platform?.name}
+              format={shareFormat}
+            />
           </View>
         </View>
 
@@ -380,7 +418,11 @@ export default function GameDetailScreen() {
           onPress={handleShareCard}
         >
           <Text style={styles.primaryBtnText}>
-            {isSharing ? "Generating..." : "Share Game"}
+            {isSharing
+              ? "Generating..."
+              : shareFormat === "story"
+                ? "Share Story"
+                : "Share Square Card"}
           </Text>
         </TouchableOpacity>
       </View>
@@ -575,6 +617,28 @@ const styles = StyleSheet.create({
   sharePreview: {
     marginBottom: spacing.sm,
   },
+
+  shareFormatRow: {
+    flexDirection: "row",
+    gap: spacing.sm,
+    marginBottom: spacing.md,
+  },
+
+  shareFormatChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+
+  shareFormatChipSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary + "22",
+  },
+
+  shareFormatText: { color: colors.foregroundMuted },
+  shareFormatTextSelected: { color: colors.primary, fontWeight: "700" },
 
   primaryBtn: {
     backgroundColor: colors.primary,

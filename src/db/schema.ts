@@ -17,8 +17,10 @@ export function setActiveOwner(
   if (!userId) {
     const claimed = db.getFirstSync(
       "SELECT value FROM app_meta WHERE key = 'legacy_owner_claimed'",
-    );
-    activeOwnerId = claimed ? GUEST_OWNER_ID : LEGACY_OWNER_ID;
+    ) as { value: string } | null;
+    // Keep the last account's on-device library usable in local mode after
+    // sign-out. Other accounts still use their own owner partition.
+    activeOwnerId = claimed?.value ?? LEGACY_OWNER_ID;
     return;
   }
 
@@ -27,7 +29,8 @@ export function setActiveOwner(
     try {
       const claimed = db.getFirstSync(
         "SELECT value FROM app_meta WHERE key = 'legacy_owner_claimed'",
-      );
+      ) as { value: string } | null;
+      let claimedUserId = claimed?.value ?? null;
       if (!claimed) {
         db.runSync(
           "UPDATE game_entries SET owner_id = ? WHERE owner_id = ?",
@@ -36,6 +39,16 @@ export function setActiveOwner(
         db.runSync(
           "INSERT INTO app_meta (key, value) VALUES ('legacy_owner_claimed', ?)",
           [userId],
+        );
+        claimedUserId = userId;
+      }
+
+      // Reclaim guest rows left by older builds only when returning to the
+      // account that first claimed this installation.
+      if (claimedUserId === userId) {
+        db.runSync(
+          "UPDATE game_entries SET owner_id = ? WHERE owner_id = ?",
+          [userId, GUEST_OWNER_ID],
         );
       }
       db.execSync("COMMIT");
@@ -53,6 +66,10 @@ export function deleteLocalOwnerData(userId: string): void {
   try {
     db.runSync("DELETE FROM game_entries WHERE owner_id = ?", [userId]);
     db.runSync("DELETE FROM pending_entry_deletions WHERE owner_id = ?", [userId]);
+    db.runSync(
+      "DELETE FROM app_meta WHERE key = 'legacy_owner_claimed' AND value = ?",
+      [userId],
+    );
     db.execSync(
       `DELETE FROM games
        WHERE NOT EXISTS (SELECT 1 FROM game_entries WHERE game_entries.game_id = games.id)`,

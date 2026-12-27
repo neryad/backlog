@@ -73,7 +73,7 @@ function mapEntry(row: GameRow): GameEntry {
 export function getGameEntries(status?: string): GameEntry[] {
   const rows = status
     ? db.getAllSync(
-        `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id
+        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
          WHERE ge.owner_id = ? AND ge.status = ?
@@ -82,7 +82,7 @@ export function getGameEntries(status?: string): GameEntry[] {
         [getActiveOwnerId(), status],
       )
     : db.getAllSync(
-        `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id
+        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
          WHERE ge.owner_id = ?
@@ -247,6 +247,113 @@ export function deleteGameEntry(id: string): void {
     db.execSync("ROLLBACK");
     throw error;
   }
+}
+
+/** Remove an entry because a confirmed cloud tombstone says it was deleted. */
+export function applyCloudDeletion(entryId: string, ownerId: string): void {
+  db.execSync("BEGIN IMMEDIATE");
+  try {
+    db.runSync("DELETE FROM game_entries WHERE id = ? AND owner_id = ?", [
+      entryId,
+      ownerId,
+    ]);
+    db.runSync(
+      "DELETE FROM pending_entry_deletions WHERE entry_id = ? AND owner_id = ?",
+      [entryId, ownerId],
+    );
+    db.execSync(
+      `DELETE FROM games
+       WHERE NOT EXISTS (SELECT 1 FROM game_entries WHERE game_entries.game_id = games.id)`,
+    );
+    db.execSync("COMMIT");
+  } catch (error) {
+    db.execSync("ROLLBACK");
+    throw error;
+  }
+}
+
+export function getAllEntriesForActiveOwner(): GameEntry[] {
+  return getGameEntries();
+}
+
+export function getEntryIdByIgdbAndPlatform(
+  igdbId: number,
+  platformId: number,
+): string | null {
+  const row = db.getFirstSync(
+    `SELECT ge.id
+     FROM game_entries ge
+     JOIN games g ON g.id = ge.game_id
+     WHERE ge.owner_id = ? AND g.igdb_id = ? AND ge.platform_id = ?
+     ORDER BY ge.updated_at DESC
+     LIMIT 1`,
+    [getActiveOwnerId(), igdbId, platformId],
+  ) as { id: string } | null;
+  return row?.id ?? null;
+}
+
+/** Keep one library entry per IGDB game and platform, preserving user data. */
+export function deduplicateActiveEntriesByGamePlatform(): number {
+  const groups = new Map<string, GameEntry[]>();
+  for (const entry of getGameEntries()) {
+    const igdbId = entry.game?.igdbId;
+    if (igdbId == null) continue;
+    const key = `${igdbId}:${entry.platformId}`;
+    const group = groups.get(key) ?? [];
+    group.push(entry);
+    groups.set(key, group);
+  }
+
+  let removed = 0;
+  for (const group of groups.values()) {
+    if (group.length < 2) continue;
+    group.sort(
+      (a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id),
+    );
+    const winner = group[0];
+    const notes = [...new Set(
+      group
+        .map((entry) => entry.notes?.trim())
+        .filter((note): note is string => Boolean(note)),
+    )];
+    const mergedNotes = notes.length > 0 ? notes.join("\n\n") : null;
+    const hoursPlayed = Math.max(...group.map((entry) => entry.hoursPlayed));
+    const startedAtValues = group
+      .map((entry) => entry.startedAt)
+      .filter((value): value is number => value != null);
+    const completedAtValues = group
+      .map((entry) => entry.completedAt)
+      .filter((value): value is number => value != null);
+    const updatedAt =
+      Math.max(Date.now(), ...group.map((entry) => entry.updatedAt)) + 1;
+
+    db.runSync(
+      `UPDATE game_entries
+       SET personal_rating = ?, hours_played = ?, notes = ?,
+           started_at = ?, completed_at = ?, created_at = ?, updated_at = ?, synced_at = NULL
+       WHERE id = ? AND owner_id = ?`,
+      [
+        winner.personalRating ??
+          group.find((entry) => entry.personalRating != null)?.personalRating ??
+          null,
+        hoursPlayed,
+        mergedNotes,
+        startedAtValues.length > 0 ? Math.min(...startedAtValues) : null,
+        completedAtValues.length > 0 ? Math.max(...completedAtValues) : null,
+        Math.min(...group.map((entry) => entry.createdAt)),
+        updatedAt,
+        winner.id,
+        getActiveOwnerId(),
+      ],
+    );
+
+    for (const duplicate of group.slice(1)) {
+      deleteGameEntry(duplicate.id);
+      removed++;
+    }
+  }
+
+  return removed;
 }
 
 export function getUnsyncedEntries(): GameEntry[] {

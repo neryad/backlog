@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { Image } from "expo-image";
 import { PLATFORMS } from "../../constants/platforms";
@@ -13,6 +14,7 @@ import { colors, spacing, radius } from "../../constants/theme";
 import { GameSearchResult } from "../../types/igdb.types";
 import { GameStatus } from "../../types/game";
 import {
+  getEntryIdByIgdbAndPlatform,
   gameExistsByIgdbId,
   insertGame,
   insertGameEntry,
@@ -57,6 +59,18 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
   async function handleAdd() {
     setLoading(true);
     try {
+      const existingEntryId = getEntryIdByIgdbAndPlatform(
+        game.igdbId,
+        selectedPlatform,
+      );
+      if (existingEntryId) {
+        Alert.alert(
+          "Game already added",
+          "This game is already in your library on this platform. Open its details to update the status or notes.",
+        );
+        return;
+      }
+
       let gameId = gameExistsByIgdbId(game.igdbId);
       if (!gameId) gameId = insertGame(game);
       const entryId = insertGameEntry(gameId, selectedPlatform, selectedStatus);
