@@ -92,6 +92,7 @@ export function initializeDatabase() {
       cover_url TEXT,
       summary TEXT,
       release_year INTEGER,
+      genres TEXT NOT NULL DEFAULT '[]',
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL
     );
@@ -137,6 +138,14 @@ export function initializeDatabase() {
       db.getAllSync("PRAGMA table_info(game_entries)") as { name: string }[]
     ).map((column) => column.name),
   );
+  const gameColumns = new Set(
+    (db.getAllSync("PRAGMA table_info(games)") as { name: string }[]).map(
+      (column) => column.name,
+    ),
+  );
+  if (!gameColumns.has("genres")) {
+    db.execSync("ALTER TABLE games ADD COLUMN genres TEXT NOT NULL DEFAULT '[]'");
+  }
 
   // Legacy entries stay private when upgrading from a schema that had no
   // visibility control. Newly created entries are explicitly public.

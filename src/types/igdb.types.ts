@@ -5,6 +5,7 @@ export type IGDBGame = {
   cover?: { image_id: string };
   first_release_date?: number;
   platforms?: { name: string }[];
+  genres?: { name: string }[];
 };
 
 export type GameSearchResult = {
@@ -13,4 +14,5 @@ export type GameSearchResult = {
   coverUrl: string | null;
   summary: string | null;
   releaseYear: number | null;
+  genres: string[];
 };

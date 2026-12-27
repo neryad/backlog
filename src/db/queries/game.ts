@@ -21,6 +21,7 @@ type GameRow = {
   summary: string | null;
   release_year: number | null;
   igdb_id: number | null;
+  genres: string | null;
 };
 
 export type CloudGameEntry = {
@@ -31,6 +32,7 @@ export type CloudGameEntry = {
   cover_url: string | null;
   summary: string | null;
   release_year: number | null;
+  game_genres: string[] | null;
   platform_id: number | null;
   status: string | null;
   personal_rating: number | null;
@@ -65,15 +67,28 @@ function mapEntry(row: GameRow): GameEntry {
           coverUrl: row.cover_url,
           summary: row.summary ?? null,
           releaseYear: row.release_year,
+          genres: parseGenres(row.genres),
         } as Game)
       : undefined,
   };
 }
 
+function parseGenres(value: string | null): string[] {
+  if (!value) return [];
+  try {
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((genre): genre is string => typeof genre === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export function getGameEntries(status?: string): GameEntry[] {
   const rows = status
     ? db.getAllSync(
-        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id
+        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id, g.genres
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
          WHERE ge.owner_id = ? AND ge.status = ?
@@ -82,7 +97,7 @@ export function getGameEntries(status?: string): GameEntry[] {
         [getActiveOwnerId(), status],
       )
     : db.getAllSync(
-        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id
+        `SELECT ge.*, g.title, g.cover_url, g.summary, g.release_year, g.igdb_id, g.genres
          FROM game_entries ge
          JOIN games g ON g.id = ge.game_id
          WHERE ge.owner_id = ?
@@ -111,8 +126,8 @@ export function insertGame(data: GameSearchResult): string {
   const now = Date.now();
 
   db.runSync(
-    `INSERT OR IGNORE INTO games (id, igdb_id, title, cover_url, summary, release_year, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT OR IGNORE INTO games (id, igdb_id, title, cover_url, summary, release_year, genres, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       data.igdbId,
@@ -120,6 +135,7 @@ export function insertGame(data: GameSearchResult): string {
       data.coverUrl,
       data.summary,
       data.releaseYear,
+      JSON.stringify(data.genres ?? []),
       now,
       now,
     ],
@@ -164,7 +180,7 @@ export function gameExistsByIgdbId(igdbId: number): string | null {
 }
 export function getGameEntryById(id: string): GameEntry | null {
   const row = db.getFirstSync(
-    `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary
+    `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary, g.genres
      FROM game_entries ge
      JOIN games g ON g.id = ge.game_id
      WHERE ge.id = ? AND ge.owner_id = ?`,
@@ -276,6 +292,25 @@ export function getAllEntriesForActiveOwner(): GameEntry[] {
   return getGameEntries();
 }
 
+export function getActiveIgdbIdsMissingGenres(): number[] {
+  const rows = db.getAllSync(
+    `SELECT DISTINCT g.igdb_id as igdbId
+     FROM games g JOIN game_entries ge ON ge.game_id = g.id
+     WHERE ge.owner_id = ? AND g.igdb_id IS NOT NULL
+       AND (g.genres IS NULL OR g.genres = '' OR g.genres = '[]')`,
+    [getActiveOwnerId()],
+  ) as { igdbId: number }[];
+  return rows.map((row) => row.igdbId);
+}
+
+export function updateGameGenresByIgdbId(igdbId: number, genres: string[]): void {
+  db.runSync("UPDATE games SET genres = ?, updated_at = ? WHERE igdb_id = ?", [
+    JSON.stringify([...new Set(genres)]),
+    Date.now(),
+    igdbId,
+  ]);
+}
+
 export function getEntryIdByIgdbAndPlatform(
   igdbId: number,
   platformId: number,
@@ -358,7 +393,7 @@ export function deduplicateActiveEntriesByGamePlatform(): number {
 
 export function getUnsyncedEntries(): GameEntry[] {
   const rows = db.getAllSync(
-    `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary
+    `SELECT ge.*, g.title, g.cover_url, g.release_year, g.igdb_id, g.summary, g.genres
      FROM game_entries ge
      JOIN games g ON g.id = ge.game_id
      WHERE ge.owner_id = ?
@@ -415,13 +450,14 @@ export function applyCloudEntry(row: CloudGameEntry, syncedAt = Date.now()): voi
 
   const now = Date.now();
   db.runSync(
-    `INSERT INTO games (id, igdb_id, title, cover_url, summary, release_year, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO games (id, igdb_id, title, cover_url, summary, release_year, genres, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET
        title = excluded.title,
        cover_url = COALESCE(excluded.cover_url, games.cover_url),
        summary = COALESCE(excluded.summary, games.summary),
        release_year = COALESCE(excluded.release_year, games.release_year),
+       genres = CASE WHEN excluded.genres != '[]' THEN excluded.genres ELSE games.genres END,
        updated_at = excluded.updated_at`,
     [
       gameId,
@@ -430,6 +466,7 @@ export function applyCloudEntry(row: CloudGameEntry, syncedAt = Date.now()): voi
       row.cover_url,
       row.summary,
       row.release_year,
+      JSON.stringify(row.game_genres ?? []),
       now,
       now,
     ],

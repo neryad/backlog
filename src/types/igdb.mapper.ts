@@ -11,5 +11,6 @@ export function mapIGDBGame(raw: IGDBGame): GameSearchResult {
     releaseYear: raw.first_release_date
       ? new Date(raw.first_release_date * 1000).getFullYear()
       : null,
+    genres: [...new Set((raw.genres ?? []).map((genre) => genre.name).filter(Boolean))],
   };
 }

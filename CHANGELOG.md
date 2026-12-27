@@ -3,6 +3,15 @@
 All notable changes to Playlogged are documented here.
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+- Seasonal “Your Year in Games” recap with swipe-through story slides, an all-in-one summary card, and shareable 9:16 images; live preview from December 27, then final recap through February 5.
+- Yearly recap now includes the most common IGDB genre, with genres saved locally and synced to Supabase; existing library games are backfilled from IGDB when online.
+
+### Supabase
+- Apply the `game_genres` migration before releasing so genre metadata can sync to Supabase.
+
 ## [1.8.0] - 2026-12-27
 
 ### Added

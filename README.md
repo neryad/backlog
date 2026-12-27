@@ -40,6 +40,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 - ⭐ **Game Detail** — Log your personal rating (1–10), notes, and hours played
 - 🎲 **Next to Play** — Break analysis paralysis with three pick strategies: Random, Oldest Added, or Top Rated
 - 📊 **Stats screen** — Total games, hours played, average rating, completion rate, breakdown by status, and a monthly recap
+- 🎆 **Year in Games recap** — Live preview from late December, then a January recap of games added, completions, top genre and platform, and total hours logged
 - 🌑 **Dark mode UI** — Easy on the eyes for late-night sessions
 - 📴 **Offline-first** — Your local data lives on your device via SQLite and remains available after signing out
 
@@ -248,6 +249,9 @@ create table public.game_entries (
   igdb_id integer,
   title text not null,
   cover_url text,
+  summary text,
+  release_year integer,
+  game_genres text[] not null default '{}',
   platform_id integer,
   status text not null,
   personal_rating integer,
@@ -276,6 +280,10 @@ create table public.friendships (
   primary key (user_id, friend_id)
 );
 ```
+
+Apply pending migrations before releasing. The `game_genres` migration stores
+IGDB genres in Supabase; existing local library games are backfilled from IGDB
+when the yearly recap is active and the device is online.
 
 ### Step 3 — Community Ranking migrations
 

@@ -60,12 +60,14 @@ export async function captureViewImageUri(
   if (!ref.current) return null;
 
   try {
+    const width = size?.width;
+    const height = size?.height;
     const uri = await captureRef(ref.current, {
       format: "png",
       quality: 1,
       result: "tmpfile",
-      width: size?.width,
-      height: size?.height,
+      ...(Number.isFinite(width) && width! > 0 ? { width } : {}),
+      ...(Number.isFinite(height) && height! > 0 ? { height } : {}),
     });
 
     return uri;
