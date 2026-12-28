@@ -216,16 +216,27 @@ async function syncUserLibrary(userId: string): Promise<void> {
 }
 
 const inFlightSyncs = new Map<string, Promise<boolean>>();
+const visibleSyncs = new Set<string>();
 
-export function syncBacklogToSupabase(userId: string): Promise<boolean> {
+type SyncOptions = { showProgress?: boolean };
+
+export function syncBacklogToSupabase(
+  userId: string,
+  { showProgress = true }: SyncOptions = {},
+): Promise<boolean> {
   if (getActiveOwnerId() !== userId) return Promise.resolve(false);
   const current = inFlightSyncs.get(userId);
   // A local edit or delete may arrive while a pass is reading its snapshot.
-  // Run one more pass afterward so that mutation is not left waiting for the
-  // next timer tick.
-  if (current) return current.then(() => syncBacklogToSupabase(userId));
+  // Run one more pass afterward so a mutation made during this snapshot is
+  // reconciled immediately instead of waiting for another app event.
+  if (current) {
+    return current.then(() => syncBacklogToSupabase(userId, { showProgress }));
+  }
 
-  useUIStore.getState().setLibrarySyncing(true);
+  if (showProgress) {
+    visibleSyncs.add(userId);
+    useUIStore.getState().setLibrarySyncing(true);
+  }
   const task = syncUserLibrary(userId)
     .then(() => true)
     .catch((err) => {
@@ -234,7 +245,8 @@ export function syncBacklogToSupabase(userId: string): Promise<boolean> {
     })
     .finally(() => {
       if (inFlightSyncs.get(userId) === task) inFlightSyncs.delete(userId);
-      useUIStore.getState().setLibrarySyncing(inFlightSyncs.size > 0);
+      visibleSyncs.delete(userId);
+      useUIStore.getState().setLibrarySyncing(visibleSyncs.size > 0);
     });
   inFlightSyncs.set(userId, task);
   return task;
@@ -244,12 +256,12 @@ export async function syncSingleEntry(
   _entryId: string,
   userId: string,
 ): Promise<void> {
-  await syncBacklogToSupabase(userId);
+  await syncBacklogToSupabase(userId, { showProgress: false });
 }
 
 export async function deleteSingleEntry(
   _entryId: string,
   userId: string,
 ): Promise<void> {
-  await syncBacklogToSupabase(userId);
+  await syncBacklogToSupabase(userId, { showProgress: false });
 }

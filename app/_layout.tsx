@@ -125,24 +125,19 @@ export default function RootLayout() {
     };
   }, [bumpRestoreVersion, setSession]);
 
-  // Retry queued local writes when the app resumes or while it remains open.
-  // This also handles a connection that returns after an offline edit.
+  // Reconcile after the app returns to the foreground. Local edits also trigger
+  // their own silent sync; no periodic full-library polling is needed.
   useEffect(() => {
     const userId = session?.user.id;
     if (!isSupabaseConfigured || !userId) return;
 
-    const syncIfActive = () => {
-      if (AppState.currentState === "active") {
-        void syncBacklogToSupabase(userId);
-      }
-    };
-    const interval = setInterval(syncIfActive, 30_000);
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state === "active") void syncBacklogToSupabase(userId);
+      if (state === "active") {
+        void syncBacklogToSupabase(userId, { showProgress: false });
+      }
     });
 
     return () => {
-      clearInterval(interval);
       subscription.remove();
     };
   }, [session?.user.id]);
