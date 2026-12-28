@@ -475,6 +475,7 @@ import { syncSingleEntry } from "../../src/lib/sync";
 import { YearlyRecapCard } from "../../src/features/yearly-recap/YearlyRecapCard";
 import { YearlyRecapModal } from "../../src/features/yearly-recap/YearlyRecapModal";
 import { useYearlyRecap } from "../../src/features/yearly-recap/useYearlyRecap";
+import { useI18n } from "../../src/i18n";
 
 const FAB_SIZE = 48;
 
@@ -490,6 +491,7 @@ type FeedItem =
   | { kind: "share" };
 
 export default function BacklogScreen() {
+  const { t } = useI18n();
   const router = useRouter();
   const session = useAuthStore((state) => state.session);
   const isAuthLoading = useAuthStore((state) => state.isLoading);
@@ -501,6 +503,8 @@ export default function BacklogScreen() {
     setFilter,
     setSortBy,
     setShareTemplate,
+    hasSeenSwipeHint,
+    setHasSeenSwipeHint,
   } = useUIStore();
   const isLibrarySyncing = useUIStore((state) => state.isLibrarySyncing);
   const navigation = useNavigation();
@@ -529,7 +533,15 @@ export default function BacklogScreen() {
       headerRight: () => (
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
-          style={{ marginRight: spacing.md }}
+          style={{
+            marginRight: spacing.md,
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t("About your backlog")}
         >
           <Ionicons
             name="information-circle-outline"
@@ -616,13 +628,15 @@ export default function BacklogScreen() {
       entry,
     }));
 
-    if (topShareGames.length > 0 && items.length > 0) {
+    // FlatList's numColumns requires every item to occupy one grid cell.
+    // On tablets, render the share card as a full-width list header instead.
+    if (!isTablet && topShareGames.length > 0 && items.length > 0) {
       const insertAt = Math.min(3, items.length);
       items.splice(insertAt, 0, { kind: "share" });
     }
 
     return items;
-  }, [visibleGames, topShareGames.length]);
+  }, [visibleGames, topShareGames.length, isTablet]);
 
   const handlePress = useCallback(
     (item: GameEntry) => {
@@ -636,9 +650,9 @@ export default function BacklogScreen() {
       updateEntryStatus(item.id, "playing");
       if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
-      showToast("Moved to Playing 🎮");
+      showToast(t("Moved to Playing 🎮"));
     },
-    [reload, session?.user.id, showToast],
+    [reload, session?.user.id, showToast, t],
   );
 
   const handleSwipeLeft = useCallback(
@@ -646,9 +660,9 @@ export default function BacklogScreen() {
       updateEntryStatus(item.id, "completed");
       if (session?.user.id) void syncSingleEntry(item.id, session.user.id);
       reload();
-      showToast("Marked as Completed ✅");
+      showToast(t("Marked as Completed ✅"));
     },
-    [reload, session?.user.id, showToast],
+    [reload, session?.user.id, showToast, t],
   );
 
   const renderItem: ListRenderItem<FeedItem> = useCallback(
@@ -679,7 +693,7 @@ export default function BacklogScreen() {
       {showLibraryLoader ? (
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={styles.loadingText}>Loading your library...</Text>
+              <Text style={styles.loadingText}>{t("Loading your library...")}</Text>
         </View>
       ) : (
         <>
@@ -693,8 +707,33 @@ export default function BacklogScreen() {
           {isLibrarySyncing && allGames.length > 0 && (
             <View style={styles.syncBanner}>
               <ActivityIndicator size="small" color={colors.primary} />
-              <Text style={styles.syncBannerText}>Syncing cloud library...</Text>
+              <Text style={styles.syncBannerText}>{t("Syncing cloud library...")}</Text>
             </View>
+          )}
+          {allGames.length > 0 && !hasSeenSwipeHint && (
+            <TouchableOpacity
+              style={styles.swipeHint}
+              onPress={() => setHasSeenSwipeHint(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t(
+                "Dismiss tip: swipe a game right to mark it playing, or left to mark it completed",
+              )}
+              accessibilityHint={t("Dismisses this tip")}
+            >
+              <Ionicons
+                name="swap-horizontal-outline"
+                size={18}
+                color={colors.primary}
+              />
+              <Text style={styles.swipeHintText}>
+                {t("Swipe right to mark Playing, or left to mark Completed.")}
+              </Text>
+              <Ionicons
+                name="close"
+                size={18}
+                color={colors.foregroundMuted}
+              />
+            </TouchableOpacity>
           )}
           {allGames.length > 0 && (
             <View style={styles.controls}>
@@ -720,6 +759,14 @@ export default function BacklogScreen() {
               item.kind === "game" ? item.entry.id : "__share__"
             }
             renderItem={renderItem}
+            ListHeaderComponent={
+              isTablet && topShareGames.length > 0 ? (
+                <ShareInlineCard
+                  entries={topShareGames}
+                  onPress={() => setShowShareModal(true)}
+                />
+              ) : null
+            }
             numColumns={numColumns}
             columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
             ItemSeparatorComponent={() => (
@@ -740,13 +787,13 @@ export default function BacklogScreen() {
                 />
                 <Text style={styles.emptyTitle}>
                   {activeFilter === "all"
-                    ? "Your backlog is quiet"
-                    : "Nothing here yet"}
+                  ? t("Your backlog is quiet")
+                    : t("Nothing here yet")}
                 </Text>
                 <Text style={styles.emptySub}>
                   {activeFilter === "all"
-                    ? "Start tracking games you want to play, are playing, or have finished."
-                    : "You haven't added any games to this category."}
+                    ? t("Start tracking games you want to play, are playing, or have finished.")
+                    : t("You haven't added any games to this category.")}
                 </Text>
                 {activeFilter === "all" && (
                   <TouchableOpacity
@@ -754,7 +801,7 @@ export default function BacklogScreen() {
                     onPress={() => router.push("/(tabs)/discover")}
                     activeOpacity={0.8}
                   >
-                    <Text style={styles.emptyBtnText}>Find Games</Text>
+                    <Text style={styles.emptyBtnText}>{t("Find Games")}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -789,6 +836,8 @@ export default function BacklogScreen() {
         ]}
         onPress={() => setShowNextToPlay(true)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={t("Pick next game to play")}
       >
         <Ionicons name="shuffle" size={18} color={colors.foreground} />
       </TouchableOpacity>
@@ -849,6 +898,26 @@ const styles = StyleSheet.create({
   syncBannerText: {
     color: colors.foregroundMuted,
     fontSize: 12,
+  },
+
+  swipeHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  swipeHintText: {
+    color: colors.foregroundMuted,
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
   },
 
   controls: {

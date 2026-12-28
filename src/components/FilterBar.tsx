@@ -204,6 +204,7 @@ import {
 import { GameStatus, GameEntry } from "../types/game";
 import { colors, spacing, radius } from "../constants/theme";
 import { fontFamily } from "../constants/typography";
+import { useI18n } from "../i18n";
 
 const STATUS_COLORS: Record<string, string> = {
   backlog: colors.foregroundMuted,
@@ -238,6 +239,7 @@ function getCount(games: GameEntry[], value: GameStatus | "all"): number {
 }
 
 function FilterBar({ active, onChange, games }: Props) {
+  const { t } = useI18n();
   return (
     <ScrollView
       horizontal
@@ -260,12 +262,18 @@ function FilterBar({ active, onChange, games }: Props) {
             ]}
             onPress={() => onChange(f.value)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={t("{{label}}, {{count}} games", {
+              label: t(f.label),
+              count,
+            })}
           >
             {f.value !== "all" && (
               <View style={[styles.dot, { backgroundColor: isActive ? colors.foreground : statusColor }]} />
             )}
             <Text style={[styles.label, isActive && styles.labelActive]}>
-              {f.label}
+              {t(f.label)}
             </Text>
             <View style={[styles.badge, isActive && styles.badgeActive]}>
               <Text
@@ -292,7 +300,7 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    height: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
     backgroundColor: colors.card,

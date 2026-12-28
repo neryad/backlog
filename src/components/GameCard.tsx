@@ -133,6 +133,7 @@ import { Image } from "expo-image";
 import { GameEntry } from "../types/game";
 import { colors, spacing, radius } from "../constants/theme";
 import { fontFamily } from "../constants/typography";
+import { useI18n } from "../i18n";
 
 const STATUS_COLORS: Record<string, string> = {
   backlog: colors.foregroundMuted,
@@ -161,12 +162,23 @@ type Props = {
 
 function GameCard({ item, onPress }: Props) {
   const game = item.game;
+  const { t } = useI18n();
 
   return (
     <TouchableOpacity
       style={styles.card}
       onPress={() => onPress(item)}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={t("{{title}}, {{status}}{{platform}}{{rating}}", {
+        title: game?.title ?? t("Unknown game"),
+        status: t(STATUS_LABELS[item.status] ?? item.status),
+        platform: item.platform ? `, ${item.platform.shortName}` : "",
+        rating: item.personalRating
+          ? t(", rating {{rating}} out of 10", { rating: item.personalRating })
+          : "",
+      })}
+      accessibilityHint={t("Opens game details")}
     >
       {game?.coverUrl ? (
         <Image
@@ -197,7 +209,7 @@ function GameCard({ item, onPress }: Props) {
             ]}
           />
           <Text style={[styles.status, { color: STATUS_COLORS[item.status] }]}>
-            {STATUS_LABELS[item.status] ?? item.status}
+            {t(STATUS_LABELS[item.status] ?? item.status)}
           </Text>
 
           {item.platform && (

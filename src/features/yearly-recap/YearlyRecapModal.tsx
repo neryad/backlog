@@ -16,6 +16,7 @@ import { fontFamily } from "../../constants/typography";
 import { PLATFORMS } from "../../constants/platforms";
 import { YearlyRecap } from "../../db/queries/stats";
 import { shareViewAsImage } from "../../utils/share";
+import { useI18n } from "../../i18n";
 
 type Props = {
   visible: boolean;
@@ -34,6 +35,7 @@ type RecapSlide = {
 };
 
 export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) {
+  const { t } = useI18n();
   const cardRef = useRef<View>(null);
   const [slideIndex, setSlideIndex] = useState(0);
   const [isSharing, setIsSharing] = useState(false);
@@ -44,33 +46,33 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
     if (!recap) return [];
     const items: RecapSlide[] = [
       {
-        kicker: isPreview ? "LIVE PREVIEW · PLAYLOGGED" : "PLAYLOGGED · YEAR IN GAMES",
-        title: isPreview ? "Your year in games so far" : "Your year in games",
+        kicker: isPreview ? t("LIVE PREVIEW · PLAYLOGGED") : t("PLAYLOGGED · YEAR IN GAMES"),
+        title: isPreview ? t("Your year in games so far") : t("Your year in games"),
         value: String(recap.year),
         detail: isPreview
-          ? "This recap keeps growing through Dec 31."
-          : "A look back at the games you tracked.",
+          ? t("This recap keeps growing through Dec 31.")
+          : t("A look back at the games you tracked."),
       },
     ];
 
     if (recap.addedGames > 0) {
       items.push({
-        kicker: `YOUR ${recap.year} LIBRARY`,
-        title: "New games joined your library",
+        kicker: t("YOUR {{year}} LIBRARY", { year: recap.year }),
+        title: t("New games joined your library"),
         value: String(recap.addedGames),
-        detail: recap.addedGames === 1 ? "game added" : "games added",
+        detail: t(recap.addedGames === 1 ? "game added" : "games added"),
       });
     }
 
     if (recap.completedGames > 0) {
       items.push({
-        kicker: "QUESTS COMPLETED",
-        title: "You finished these games",
+        kicker: t("QUESTS COMPLETED"),
+        title: t("You finished these games"),
         value: String(recap.completedGames),
         detail:
           recap.completedGames === 1
-            ? `game still marked completed from ${recap.year}`
-            : `games still marked completed from ${recap.year}`,
+            ? t("game still marked completed from {{year}}", { year: recap.year })
+            : t("games still marked completed from {{year}}", { year: recap.year }),
       });
     }
 
@@ -78,8 +80,8 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
       const platform = PLATFORMS.find((item) => item.id === recap.topPlatformId);
       if (platform) {
         items.push({
-          kicker: "YOUR GO-TO PLATFORM",
-          title: "You logged the most games on",
+          kicker: t("YOUR GO-TO PLATFORM"),
+          title: t("You logged the most games on"),
           value: platform.shortName,
           detail: platform.name,
         });
@@ -88,21 +90,21 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
 
     if (recap.topGenre) {
       items.push({
-        kicker: "YOUR MOST PLAYED GENRE",
+        kicker: t("YOUR MOST PLAYED GENRE"),
         title: recap.topGenre.name,
         value: String(recap.topGenre.gameCount),
         detail: recap.topGenre.gameCount === 1
-          ? "game in this genre joined your library this year."
-          : "games in this genre joined your library this year.",
+          ? t("game in this genre joined your library this year.")
+          : t("games in this genre joined your library this year."),
       });
     }
 
     if (recap.mostPlayedGame) {
       items.push({
-        kicker: "MOST HOURS LOGGED",
+        kicker: t("MOST HOURS LOGGED"),
         title: recap.mostPlayedGame.title,
         value: `${Math.round(recap.mostPlayedGame.totalHours)}h`,
-        detail: "Total hours currently logged in your library.",
+        detail: t("Total hours currently logged in your library."),
         coverUrl: recap.mostPlayedGame.coverUrl,
       });
     }
@@ -111,19 +113,19 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
       (platform) => platform.id === recap.topPlatformId,
     );
     items.push({
-      kicker: isPreview ? "LIVE SNAPSHOT" : "YOUR YEAR AT A GLANCE",
-      title: "The whole recap, in one card",
+      kicker: isPreview ? t("LIVE SNAPSHOT") : t("YOUR YEAR AT A GLANCE"),
+      title: t("The whole recap, in one card"),
       detail: isPreview
-        ? "This snapshot will keep updating through Dec 31."
-        : `Your ${recap.year} in games.`,
+        ? t("This snapshot will keep updating through Dec 31.")
+        : t("Your {{year}} in games.", { year: recap.year }),
       coverUrl: recap.mostPlayedGame?.coverUrl,
       summary: [
-        { label: "Games added", value: String(recap.addedGames) },
-        { label: "Games completed", value: String(recap.completedGames) },
-        { label: "Top platform", value: topPlatform?.shortName ?? "—" },
-        { label: "Top genre", value: recap.topGenre?.name ?? "—" },
+        { label: t("Games added"), value: String(recap.addedGames) },
+        { label: t("Games completed"), value: String(recap.completedGames) },
+        { label: t("Top platform"), value: topPlatform?.shortName ?? "—" },
+        { label: t("Top genre"), value: recap.topGenre?.name ?? "—" },
         {
-          label: "Most hours logged",
+          label: t("Most hours logged"),
           value: recap.mostPlayedGame
             ? `${recap.mostPlayedGame.title} · ${Math.round(recap.mostPlayedGame.totalHours)}h`
             : "—",
@@ -131,7 +133,7 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
       ],
     });
     return items;
-  }, [isPreview, recap]);
+  }, [isPreview, recap, t]);
 
   useEffect(() => {
     if (visible) setSlideIndex(0);
@@ -149,7 +151,7 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
     setIsSharing(true);
     try {
       await shareViewAsImage(cardRef, {
-        dialogTitle: `Share your ${recap.year} year in games`,
+        dialogTitle: t("Share your {{year}} year in games", { year: recap.year }),
       });
     } finally {
       setIsSharing(false);
@@ -171,14 +173,14 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
       <View style={[styles.overlay, { paddingTop: insets.top + spacing.md, paddingBottom: insets.bottom + spacing.md }]}>
         <View style={[styles.header, { width: cardWidth }]}>
           <View>
-            <Text style={styles.headerKicker}>YEAR IN GAMES</Text>
-            <Text style={styles.headerTitle}>{recap.year} recap</Text>
+            <Text style={styles.headerKicker}>{t("YEAR IN GAMES")}</Text>
+            <Text style={styles.headerTitle}>{t("{{year}} recap", { year: recap.year })}</Text>
           </View>
           <TouchableOpacity
             onPress={onClose}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             accessibilityRole="button"
-            accessibilityLabel="Close yearly recap"
+            accessibilityLabel={t("Close yearly recap")}
           >
             <Ionicons name="close" size={24} color={colors.foreground} />
           </TouchableOpacity>
@@ -242,7 +244,7 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
             onPress={() => goToSlide(slideIndex - 1)}
             disabled={slideIndex === 0}
             accessibilityRole="button"
-            accessibilityLabel="Previous recap slide"
+            accessibilityLabel={t("Previous recap slide")}
           >
             <Ionicons name="chevron-back" size={20} color={colors.foreground} />
           </TouchableOpacity>
@@ -254,7 +256,7 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
             onPress={() => goToSlide(slideIndex + 1)}
             disabled={slideIndex === slides.length - 1}
             accessibilityRole="button"
-            accessibilityLabel="Next recap slide"
+            accessibilityLabel={t("Next recap slide")}
           >
             <Ionicons name="chevron-forward" size={20} color={colors.foreground} />
           </TouchableOpacity>
@@ -272,7 +274,7 @@ export function YearlyRecapModal({ visible, recap, isPreview, onClose }: Props) 
             <Ionicons name="share-outline" size={19} color={colors.foreground} />
           )}
           <Text style={styles.shareButtonText}>
-            {isSharing ? "Preparing..." : "Share this slide"}
+            {isSharing ? t("Preparing...") : t("Share this slide")}
           </Text>
         </TouchableOpacity>
       </View>

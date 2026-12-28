@@ -18,6 +18,7 @@ import {
 } from "../../../src/features/top/useCommunityGameDetail";
 import { RankBadge } from "../../../src/features/top/RankBadge";
 import { Avatar } from "../../../src/components/Avatar";
+import { useI18n } from "../../../src/i18n";
 
 type SortMode = "recent" | "highest";
 
@@ -35,6 +36,7 @@ function formatRelativeDate(iso: string): string {
 }
 
 export default function CommunityGameScreen() {
+  const { t } = useI18n();
   const { igdbId } = useLocalSearchParams<{ igdbId: string }>();
   const router = useRouter();
   const id = Number(igdbId);
@@ -105,7 +107,7 @@ export default function CommunityGameScreen() {
     );
   }
 
-  if (isError || !data || !data.game) {
+  if (isError) {
     return (
       <View style={styles.centered}>
         <Ionicons
@@ -113,7 +115,31 @@ export default function CommunityGameScreen() {
           size={48}
           color={colors.foregroundMuted}
         />
-        <Text style={styles.errorTitle}>Could not load game</Text>
+        <Text style={styles.errorTitle}>{t("Could not load game")}</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => void refetch()}
+          accessibilityRole="button"
+          accessibilityLabel={t("Retry loading game details")}
+        >
+          <Text style={styles.retryButtonText}>{t("Try again")}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (!data || !data.game) {
+    return (
+      <View style={styles.centered}>
+        <Ionicons
+          name="trophy-outline"
+          size={48}
+          color={colors.foregroundMuted}
+        />
+        <Text style={styles.errorTitle}>{t("This game is not ranked right now")}</Text>
+        <Text style={styles.errorSub}>
+          {t("It may no longer have enough ratings to appear in Community Top.")}
+        </Text>
       </View>
     );
   }
@@ -252,6 +278,24 @@ const styles = StyleSheet.create({
   errorTitle: {
     color: colors.foreground,
     fontSize: fontSize.lg,
+    fontFamily: fontFamily.sansSemibold,
+  },
+  errorSub: {
+    color: colors.foregroundMuted,
+    fontSize: fontSize.sm,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.primaryForeground,
     fontFamily: fontFamily.sansSemibold,
   },
   headerCard: {

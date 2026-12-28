@@ -16,6 +16,7 @@ import { supabase } from "../../src/lib/supabase";
 import { useAuthStore } from "../../src/store/auth.store";
 import { getGameEntries } from "../../src/db/queries/game";
 import type { GameEntry } from "../../src/types/game";
+import { useI18n } from "../../src/i18n";
 
 type RemoteEntry = {
   id: string;
@@ -57,11 +58,12 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 function StatusBadge({ status }: { status: string }) {
+  const { t } = useI18n();
   const color = STATUS_COLORS[status] ?? colors.foregroundMuted;
   return (
     <View style={[styles.statusBadge, { backgroundColor: color + "33" }]}>
       <Text style={[styles.statusText, { color }]}>
-        {STATUS_LABELS[status] ?? status}
+        {t(STATUS_LABELS[status] ?? status)}
       </Text>
     </View>
   );
@@ -74,6 +76,7 @@ function CommonGameCard({
   item: CommonGame;
   friendUsername: string;
 }) {
+  const { t } = useI18n();
   const [notesOpen, setNotesOpen] = useState(false);
   const hasNotes = !!(item.mine.notes || item.theirs.notes);
   const myHours = item.mine.hoursPlayed;
@@ -98,18 +101,18 @@ function CommonGameCard({
 
       <View style={styles.row}>
         <View style={styles.rowLabel} />
-        <Text style={[styles.colHeader, { textAlign: "center" }]}>Tú</Text>
+        <Text style={[styles.colHeader, { textAlign: "center" }]}>{t("You")}</Text>
         <Text style={[styles.colHeader, { textAlign: "center" }]}>@{friendUsername}</Text>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.rowLabel}>Estado</Text>
+        <Text style={styles.rowLabel}>{t("Status")}</Text>
         <View style={styles.cell}><StatusBadge status={item.mine.status} /></View>
         <View style={styles.cell}><StatusBadge status={item.theirs.status} /></View>
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.rowLabel}>Horas</Text>
+        <Text style={styles.rowLabel}>{t("Hours")}</Text>
         <Text style={[styles.value, myHours > theirHours && styles.winner]}>
           {myHours > 0 ? `${myHours}h` : "—"}
         </Text>
@@ -119,7 +122,7 @@ function CommonGameCard({
       </View>
 
       <View style={styles.row}>
-        <Text style={styles.rowLabel}>Rating</Text>
+        <Text style={styles.rowLabel}>{t("Rating")}</Text>
         <Text style={[
           styles.value, styles.ratingValue,
           myRating != null && theirRating != null && myRating > theirRating && styles.winner,
@@ -144,7 +147,7 @@ function CommonGameCard({
           >
             <Ionicons name="chatbubble-ellipses-outline" size={12} color={colors.foregroundMuted} />
             <Text style={styles.notesToggleText}>
-              {notesOpen ? "Ocultar notas" : "Ver notas"}
+              {notesOpen ? t("Hide notes") : t("Show notes")}
             </Text>
             <Ionicons
               name={notesOpen ? "chevron-up" : "chevron-down"}
@@ -155,7 +158,7 @@ function CommonGameCard({
           {notesOpen && (
             <View style={styles.notesRow}>
               <View style={styles.noteBox}>
-                <Text style={styles.noteBoxLabel}>Tú</Text>
+                <Text style={styles.noteBoxLabel}>{t("You")}</Text>
                 <Text style={styles.noteText}>{item.mine.notes || "—"}</Text>
               </View>
               <View style={styles.noteBox}>
@@ -171,6 +174,7 @@ function CommonGameCard({
 }
 
 export default function CompareScreen() {
+  const { t } = useI18n();
   const { username } = useLocalSearchParams<{ username: string }>();
   const { session } = useAuthStore();
   const [theirEntries, setTheirEntries] = useState<RemoteEntry[]>([]);
@@ -230,7 +234,7 @@ export default function CompareScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: `En común con @${username}` }} />
+      <Stack.Screen options={{ title: t("Common games with @{{username}}", { username: username ?? "" }) }} />
       {loading ? (
         <View style={styles.centered}>
           <ActivityIndicator color={colors.primary} />
@@ -246,9 +250,9 @@ export default function CompareScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="game-controller-outline" size={40} color={colors.foregroundMuted} />
-              <Text style={styles.emptyText}>No tienen juegos en común todavía.</Text>
+              <Text style={styles.emptyText}>{t("No common games yet.")}</Text>
               <Text style={styles.emptyHint}>
-                Los juegos se comparan por ID de IGDB y el amigo debe tener su backlog público.
+                {t("Games are matched by IGDB ID, and your friend must have a public library.")}
               </Text>
             </View>
           }

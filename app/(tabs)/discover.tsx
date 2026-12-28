@@ -247,8 +247,10 @@ import { colors, radius, spacing } from "../../src/constants/theme";
 import AddGameSheet from "../../src/features/search/AddGameSheet";
 import { fontFamily } from "../../src/constants/typography";
 import AboutModal from "../../src/features/about/AboutModal";
+import { useI18n } from "../../src/i18n";
 
 export default function DiscoverScreen() {
+  const { t } = useI18n();
   const navigation = useNavigation();
   const { isTablet } = useDeviceSize();
   const [showAbout, setShowAbout] = useState(false);
@@ -256,14 +258,22 @@ export default function DiscoverScreen() {
   const [selected, setSelected] = useState<GameSearchResult | null>(null);
 
   const debouncedQuery = useDebounce(query, 400);
-  const { data, isFetching, error } = useGameSearch(debouncedQuery);
+  const { data, isFetching, error, refetch } = useGameSearch(debouncedQuery);
 
   useEffect(() => {
     navigation.setOptions({
       headerRight: () => (
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
-          style={{ marginRight: spacing.md }}
+          style={{
+            marginRight: spacing.md,
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={t("About game discovery")}
         >
           <Ionicons
             name="information-circle-outline"
@@ -283,6 +293,9 @@ export default function DiscoverScreen() {
         style={styles.card}
         onPress={() => setSelected(item)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`Add ${item.title}${item.releaseYear ? `, released ${item.releaseYear}` : ""}`}
+        accessibilityHint="Opens options for adding this game to your library"
       >
         {item.coverUrl ? (
           <Image
@@ -335,13 +348,15 @@ export default function DiscoverScreen() {
 
         <TextInput
           style={styles.input}
-          placeholder="Search games..."
+          placeholder={t("Search games...")}
           placeholderTextColor={colors.foregroundMuted}
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
+          accessibilityLabel={t("Search games")}
+          accessibilityHint={t("Enter a game title to search the catalog")}
         />
 
         {isFetching && (
@@ -357,9 +372,9 @@ export default function DiscoverScreen() {
             size={48}
             color={colors.foregroundMuted}
           />
-          <Text style={styles.emptyTitle}>Discover games</Text>
+          <Text style={styles.emptyTitle}>{t("Discover games")}</Text>
           <Text style={styles.emptySub}>
-            Search any game and add it to your backlog
+            {t("Search any game and add it to your backlog")}
           </Text>
         </View>
       )}
@@ -368,10 +383,18 @@ export default function DiscoverScreen() {
       {error && (
         <View style={styles.errorContainer}>
           <Text style={styles.errorEmoji}>⚠️</Text>
-          <Text style={styles.errorTitle}>Search unavailable</Text>
+          <Text style={styles.errorTitle}>{t("Search unavailable")}</Text>
           <Text style={styles.errorSub}>
-            Check your connection and try again
+            {t("Check your connection and try again")}
           </Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => void refetch()}
+            accessibilityRole="button"
+            accessibilityLabel={t("Retry game search")}
+          >
+            <Text style={styles.retryButtonText}>{t("Try again")}</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -385,9 +408,9 @@ export default function DiscoverScreen() {
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          debouncedQuery.length > 2 && !isFetching ? (
+          debouncedQuery.length > 2 && !isFetching && !error ? (
             <Text style={styles.emptyResults}>
-              No results for "{debouncedQuery}"
+              {t('No results for "{{query}}"', { query: debouncedQuery })}
             </Text>
           ) : null
         }
@@ -540,6 +563,18 @@ const styles = StyleSheet.create({
     color: colors.foregroundMuted,
     fontSize: 13,
     textAlign: "center",
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.primaryForeground,
+    fontFamily: fontFamily.sansSemibold,
   },
 
   /* MODAL */

@@ -42,6 +42,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 - 📊 **Stats screen** — Total games, hours played, average rating, completion rate, breakdown by status, and a monthly recap
 - 🎆 **Year in Games recap** — Live preview from late December, then a January recap of games added, completions, top genre and platform, and total hours logged
 - 🌑 **Dark mode UI** — Easy on the eyes for late-night sessions
+- 🌐 **English and Spanish** — Follows your device language by default, with a manual language choice in About
 - 📴 **Offline-first** — Your local data lives on your device via SQLite and remains available after signing out
 
 ### Social & Cloud (optional account)

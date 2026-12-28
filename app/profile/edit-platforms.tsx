@@ -19,6 +19,7 @@ import { GamingIdsShareCard } from "../../src/components/GamingIdsShareCard";
 import { shareViewAsImage } from "../../src/utils/share";
 import { BACKLOG_SHARE_TEMPLATES } from "../../src/constants/shareCardThemes";
 import { fontFamily } from "../../src/constants/typography";
+import { useI18n } from "../../src/i18n";
 
 type PlatformIds = {
   psn_id: string;
@@ -43,6 +44,7 @@ const PLATFORMS: {
 ];
 
 export default function EditPlatformsScreen() {
+  const { t } = useI18n();
   const { session } = useAuthStore();
   const { shareTemplate, setShareTemplate } = useUIStore();
   const shareCardRef = useRef<View>(null);
@@ -105,14 +107,14 @@ export default function EditPlatformsScreen() {
         .eq("id", session.user.id);
 
       if (error) {
-        Alert.alert("Error", "Could not save your gaming IDs.");
+        Alert.alert(t("Error"), t("Could not save your gaming IDs."));
         if (__DEV__) console.error("savePlatformIds error:", error.message);
       } else {
-        Alert.alert("Saved", "Your gaming profiles have been updated.");
+        Alert.alert(t("Saved"), t("Your gaming profiles have been updated."));
       }
     } catch (err) {
       if (__DEV__) console.error("savePlatformIds error:", err);
-      Alert.alert("Error", "Could not save your gaming IDs.");
+      Alert.alert(t("Error"), t("Could not save your gaming IDs."));
     } finally {
       setSaving(false);
     }
@@ -123,20 +125,20 @@ export default function EditPlatformsScreen() {
   const handleShare = useCallback(async () => {
     if (!shareCardRef.current || isSharing) return;
     if (!hasAnyId) {
-      Alert.alert("No IDs to share", "Add at least one gaming ID first.");
+      Alert.alert(t("No IDs to share"), t("Add at least one gaming ID first."));
       return;
     }
     try {
       setIsSharing(true);
       await shareViewAsImage(shareCardRef, {
-        dialogTitle: "Share your gaming IDs",
+        dialogTitle: t("Share your gaming IDs"),
         width: 1080,
         height: 1080,
       });
     } finally {
       setIsSharing(false);
     }
-  }, [isSharing, hasAnyId]);
+  }, [isSharing, hasAnyId, t]);
 
   if (loading) {
     return (
@@ -148,10 +150,10 @@ export default function EditPlatformsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Gaming Profiles" }} />
+      <Stack.Screen options={{ title: t("Gaming Profiles") }} />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <Text style={styles.subtitle}>
-          Add your IDs so friends can find you on other platforms.
+          {t("Add your IDs so friends can find you on other platforms.")}
         </Text>
 
         {PLATFORMS.map((platform) => (
@@ -162,14 +164,14 @@ export default function EditPlatformsScreen() {
               </Text>
             </View>
             <View style={styles.inputWrapper}>
-              <Text style={styles.platformLabel}>{platform.label}</Text>
+              <Text style={styles.platformLabel}>{t(platform.label)}</Text>
               <TextInput
                 style={styles.input}
                 value={ids[platform.key]}
                 onChangeText={(t) =>
                   setIds((prev) => ({ ...prev, [platform.key]: t }))
                 }
-                placeholder={platform.placeholder}
+                placeholder={t(platform.placeholder)}
                 placeholderTextColor={colors.foregroundMuted}
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -187,7 +189,7 @@ export default function EditPlatformsScreen() {
           {saving ? (
             <ActivityIndicator color={colors.foreground} />
           ) : (
-            <Text style={styles.saveBtnText}>Save</Text>
+            <Text style={styles.saveBtnText}>{t("Save")}</Text>
           )}
         </TouchableOpacity>
 
@@ -196,9 +198,9 @@ export default function EditPlatformsScreen() {
           <View style={styles.shareSection}>
             <View style={styles.shareHeaderRow}>
               <View>
-                <Text style={styles.shareSectionTitle}>Share Gaming IDs</Text>
+                <Text style={styles.shareSectionTitle}>{t("Share Gaming IDs")}</Text>
                 <Text style={styles.shareSectionSub}>
-                  Let your friends find you everywhere
+                  {t("Let your friends find you everywhere")}
                 </Text>
               </View>
               <TouchableOpacity
@@ -212,7 +214,7 @@ export default function EditPlatformsScreen() {
                   color={colors.foreground}
                 />
                 <Text style={styles.shareToggleText}>
-                  {showSharePreview ? "Hide" : "Preview"}
+                  {showSharePreview ? t("Hide") : t("Preview")}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -244,7 +246,7 @@ export default function EditPlatformsScreen() {
                       activeOpacity={0.75}
                     >
                       <Text style={[styles.templateChipText, isActive && styles.templateChipTextActive]}>
-                        {option.label}
+                        {t(option.label)}
                       </Text>
                     </TouchableOpacity>
                   );
@@ -254,7 +256,7 @@ export default function EditPlatformsScreen() {
 
             {!showSharePreview && (
               <Text style={styles.shareHintText}>
-                Open Preview to review the card and change style
+                {t("Open Preview to review the card and change style")}
               </Text>
             )}
 
@@ -265,7 +267,7 @@ export default function EditPlatformsScreen() {
               activeOpacity={0.8}
             >
               <Text style={styles.shareBtnText}>
-                {isSharing ? "Generating..." : "Share Gaming IDs Card"}
+                {isSharing ? t("Generating...") : t("Share Gaming IDs Card")}
               </Text>
             </TouchableOpacity>
           </View>

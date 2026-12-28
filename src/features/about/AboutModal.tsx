@@ -24,6 +24,8 @@ import { getGameEntries } from "../../db/queries/game";
 import { deleteLocalOwnerData } from "../../db/schema";
 import { Paths, File } from "expo-file-system";
 import * as Sharing from "expo-sharing";
+import { useUIStore } from "../../store/ui.store";
+import { useI18n } from "../../i18n";
 
 type UserProfile = {
   avatar_url: string | null;
@@ -77,6 +79,9 @@ type Props = {
 
 export default function AboutModal({ visible, onClose }: Props) {
   const { session } = useAuthStore();
+  const { t } = useI18n();
+  const languagePreference = useUIStore((state) => state.languagePreference);
+  const setLanguagePreference = useUIStore((state) => state.setLanguagePreference);
   const [deletingAccount, setDeletingAccount] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -113,10 +118,10 @@ export default function AboutModal({ visible, onClose }: Props) {
   }
 
   async function handleLogout() {
-    Alert.alert("Sign Out", "Are you sure?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Sign Out"), t("Are you sure?"), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Sign Out",
+        text: t("Sign Out"),
         style: "destructive",
         onPress: async () => {
           await supabase.auth.signOut();
@@ -134,7 +139,7 @@ export default function AboutModal({ visible, onClose }: Props) {
       const { error } = await supabase.functions.invoke("delete-account");
 
       if (error) {
-        Alert.alert("Error", error.message);
+        Alert.alert(t("Error"), error.message);
         return;
       }
 
@@ -143,19 +148,19 @@ export default function AboutModal({ visible, onClose }: Props) {
       onClose();
       router.replace("/auth/login");
 
-      Alert.alert("Account deleted", "Your account was removed.");
+      Alert.alert(t("Account deleted"), t("Your account was removed."));
     } catch (e) {
-      Alert.alert("Error", String(e));
+      Alert.alert(t("Error"), String(e));
     } finally {
       setDeletingAccount(false);
     }
   }
 
   function handleDeleteAccount() {
-    Alert.alert("Delete account", "This cannot be undone.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Delete account"), t("This cannot be undone."), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("Delete"),
         style: "destructive",
         onPress: confirmDeleteAccount,
       },
@@ -200,16 +205,16 @@ export default function AboutModal({ visible, onClose }: Props) {
       if (await Sharing.isAvailableAsync()) {
         await Sharing.shareAsync(exportFile.uri, {
           mimeType: "application/json",
-          dialogTitle: "Export Playlogged Data",
+          dialogTitle: t("Export Playlogged Data"),
         });
       } else {
         Alert.alert(
-          "Sharing unavailable",
-          "The export was not saved because this device cannot open a secure share sheet.",
+          t("Sharing unavailable"),
+          t("The export was not saved because this device cannot open a secure share sheet."),
         );
       }
     } catch (e) {
-      Alert.alert("Export failed", String(e));
+      Alert.alert(t("Export failed"), String(e));
     } finally {
       try {
         exportFile?.delete();
@@ -241,13 +246,13 @@ export default function AboutModal({ visible, onClose }: Props) {
                 v{Constants.expoConfig?.version ?? "1.0.0"}
               </Text>
               <Text style={styles.description}>
-                Track your backlog. Play more, manage less.
+                {t("Track your backlog. Play more, manage less.")}
               </Text>
             </View>
 
             {/* ACCOUNT */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>Account</Text>
+              <Text style={styles.sectionTitle}>{t("Account")}</Text>
 
               {session ? (
                 <>
@@ -270,14 +275,14 @@ export default function AboutModal({ visible, onClose }: Props) {
                         router.push("/profile/edit-platforms");
                       }}
                     >
-                      <Text style={styles.primaryBtnText}>Gaming IDs</Text>
+                      <Text style={styles.primaryBtnText}>{t("Gaming IDs")}</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
                       style={styles.secondaryBtn}
                       onPress={handleLogout}
                     >
-                      <Text style={styles.secondaryBtnText}>Sign Out</Text>
+                      <Text style={styles.secondaryBtnText}>{t("Sign Out")}</Text>
                     </TouchableOpacity>
                   </View>
 
@@ -286,53 +291,96 @@ export default function AboutModal({ visible, onClose }: Props) {
                     onPress={handleDeleteAccount}
                   >
                     <Text style={styles.dangerText}>
-                      {deletingAccount ? "Deleting..." : "Delete Account"}
+                      {deletingAccount ? t("Deleting...") : t("Delete Account")}
                     </Text>
                   </TouchableOpacity>
                 </>
               ) : (
                 <>
                   <Text style={styles.helper}>
-                    Create an account to sync and add friends
+                    {t("Create an account to sync and add friends")}
                   </Text>
 
-                  <TouchableOpacity
-                    style={styles.primaryBtn}
-                    onPress={() => {
-                      onClose();
-                      router.push("/auth/login");
-                    }}
-                  >
-                    <Text style={styles.primaryBtnText}>Sign In</Text>
-                  </TouchableOpacity>
+                  <View style={styles.authActions}>
+                    <TouchableOpacity
+                      style={[styles.primaryBtn, styles.authAction]}
+                      onPress={() => {
+                        onClose();
+                        router.push("/auth/login");
+                      }}
+                    >
+                      <Text style={styles.primaryBtnText}>{t("Sign In")}</Text>
+                    </TouchableOpacity>
 
-                  <TouchableOpacity
-                    style={styles.secondaryBtn}
-                    onPress={() => {
-                      onClose();
-                      router.push("/auth/register");
-                    }}
-                  >
-                    <Text style={styles.secondaryBtnText}>Create Account</Text>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[styles.secondaryBtn, styles.authAction]}
+                      onPress={() => {
+                        onClose();
+                        router.push("/auth/register");
+                      }}
+                    >
+                      <Text style={styles.secondaryBtnText}>{t("Create Account")}</Text>
+                    </TouchableOpacity>
+                  </View>
                 </>
               )}
+            </View>
+
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>{t("Language")}</Text>
+              <Text style={styles.helper}>{t("Choose the language used in Playlogged.")}</Text>
+              {([
+                ["system", "Device language"],
+                ["en", "English"],
+                ["es", "Español"],
+              ] as const).map(([value, label]) => {
+                const selected = languagePreference === value;
+                return (
+                  <TouchableOpacity
+                    key={value}
+                    style={[
+                      styles.languageOption,
+                      selected && styles.languageOptionSelected,
+                    ]}
+                    onPress={() => setLanguagePreference(value)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={t(label)}
+                  >
+                    <Text
+                      style={[
+                        styles.languageOptionText,
+                        selected && styles.languageOptionTextSelected,
+                      ]}
+                    >
+                      {t(label)}
+                    </Text>
+                    {selected && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={20}
+                        color={colors.primary}
+                      />
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
             {/* DATA */}
             {session && (
               <View style={styles.card}>
-                <Text style={styles.sectionTitle}>Data</Text>
+                <Text style={styles.sectionTitle}>{t("Data")}</Text>
 
                 <View style={{ gap: spacing.sm }}>
                   <TouchableOpacity
                     style={styles.primaryBtn}
                     onPress={() =>
-                      confirmRestoreFromCloud(session.user.id, onClose)
+                      confirmRestoreFromCloud(session.user.id, onClose, t)
                     }
                   >
                     <Text style={styles.primaryBtnText}>
-                      Sync with Cloud
+                      {t("Sync with Cloud")}
                     </Text>
                   </TouchableOpacity>
 
@@ -341,7 +389,7 @@ export default function AboutModal({ visible, onClose }: Props) {
                     onPress={handleExportData}
                   >
                     <Text style={styles.secondaryBtnText}>
-                      Export My Data
+                      {t("Export My Data")}
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -350,7 +398,7 @@ export default function AboutModal({ visible, onClose }: Props) {
 
             {/* LINKS */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>Links</Text>
+              <Text style={styles.sectionTitle}>{t("Links")}</Text>
 
               {visibleLinks.map((link) => (
                 <TouchableOpacity
@@ -361,7 +409,7 @@ export default function AboutModal({ visible, onClose }: Props) {
                   <Ionicons name={link.icon} size={18} color={link.color} />
                   <View style={{ flex: 1 }}>
                     <Text style={styles.linkLabel}>{link.label}</Text>
-                    <Text style={styles.linkHandle}>{link.handle}</Text>
+                    <Text style={styles.linkHandle}>{t(link.handle)}</Text>
                   </View>
                   <Ionicons
                     name="chevron-forward"
@@ -372,7 +420,7 @@ export default function AboutModal({ visible, onClose }: Props) {
               ))}
             </View>
 
-            <Text style={styles.footer}>Made for gamers 🎮</Text>
+            <Text style={styles.footer}>{t("Made for gamers 🎮")}</Text>
           </ScrollView>
         </View>
       </View>
@@ -467,6 +515,17 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
 
+  authActions: {
+    gap: spacing.md,
+  },
+
+  authAction: {
+    flex: 0,
+    width: "100%",
+    minHeight: 44,
+    justifyContent: "center",
+  },
+
   primaryBtn: {
     flex: 1,
     backgroundColor: colors.primary,
@@ -505,6 +564,30 @@ const styles = StyleSheet.create({
   helper: {
     color: colors.foregroundMuted,
     marginBottom: spacing.sm,
+  },
+  languageOption: {
+    minHeight: 44,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.cardElevated,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  languageOptionSelected: {
+    borderColor: colors.primary,
+    backgroundColor: colors.primary + "18",
+  },
+  languageOptionText: {
+    color: colors.foreground,
+    fontFamily: fontFamily.sansMedium,
+    fontSize: 14,
+  },
+  languageOptionTextSelected: {
+    fontFamily: fontFamily.sansSemibold,
   },
 
   linkRow: {

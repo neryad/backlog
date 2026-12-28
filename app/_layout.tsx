@@ -18,6 +18,7 @@ import {
   createSessionFromAuthUrl,
   isPasswordRecoveryUrl,
 } from "../src/lib/authDeepLink";
+import { useI18n } from "../src/i18n";
 
 // React Native has no global font setting (unlike CSS).
 // This sets Inter as the default font for every <Text> in the app.
@@ -28,6 +29,7 @@ import {
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
+  const { t } = useI18n();
   const fontsLoaded = useAppFonts();
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
@@ -152,7 +154,7 @@ export default function RootLayout() {
         const created = await createSessionFromAuthUrl(url);
         if (created) router.replace("/auth/reset-password");
       } catch (error) {
-        Alert.alert("Invalid reset link", String(error));
+        Alert.alert(t("Invalid reset link"), String(error));
         router.replace("/auth/login");
       }
     }
@@ -182,8 +184,7 @@ export default function RootLayout() {
             paddingTop: 80,
           }}
         >
-          Your local library could not be opened. Your data was not deleted.
-          Please restart the app. If this continues, contact support and include:
+          {t("Your local library could not be opened. Your data was not deleted. Please restart the app. If this continues, contact support and include:")}
           {`\n\n${dbError}`}
         </Text>
       </SafeAreaProvider>

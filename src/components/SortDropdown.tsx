@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, spacing, radius } from "../constants/theme";
 import { fontFamily } from "../constants/typography";
+import { useI18n } from "../i18n";
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -22,6 +23,7 @@ type Props<T extends string> = {
 };
 
 export function SortDropdown<T extends string>({ value, options, onChange }: Props<T>) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const { bottom } = useSafeAreaInsets();
   const current = options.find((o) => o.value === value);
@@ -32,8 +34,17 @@ export function SortDropdown<T extends string>({ value, options, onChange }: Pro
         style={styles.trigger}
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={t("Sort games, currently {{sort}}", {
+          sort: current ? t(current.label) : t("Recent"),
+        })}
+        accessibilityHint={t("Opens sorting options")}
       >
-        <Text style={styles.triggerText}>Sort: {current?.label}</Text>
+        <Text style={styles.triggerText}>
+          {t("Sort: {{sort}}", {
+            sort: current ? t(current.label) : t("Recent"),
+          })}
+        </Text>
         <Ionicons name="chevron-down" size={13} color={colors.foregroundMuted} />
       </TouchableOpacity>
 
@@ -50,7 +61,7 @@ export function SortDropdown<T extends string>({ value, options, onChange }: Pro
 
         <View style={styles.sheet}>
           <View style={styles.handle} />
-          <Text style={styles.sheetLabel}>Sort by</Text>
+          <Text style={styles.sheetLabel}>{t("Sort by")}</Text>
 
           {options.map((opt, index) => {
             const isActive = opt.value === value;
@@ -64,9 +75,12 @@ export function SortDropdown<T extends string>({ value, options, onChange }: Pro
                   setOpen(false);
                 }}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={t("Sort by {{sort}}", { sort: t(opt.label) })}
               >
                 <Text style={[styles.optionText, isActive && styles.optionTextActive]}>
-                  {opt.label}
+                  {t(opt.label)}
                 </Text>
                 {isActive && (
                   <Ionicons name="checkmark" size={18} color={colors.primary} />
@@ -92,7 +106,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
-    height: 32,
+    minHeight: 44,
   },
   triggerText: {
     color: colors.foregroundMuted,

@@ -10,6 +10,7 @@ import { isSupabaseConfigured, supabase } from "../../src/lib/supabase";
 import { useAuthStore } from "../../src/store/auth.store";
 import { useUIStore } from "../../src/store/ui.store";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
+import { useI18n } from "../../src/i18n";
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>["name"];
 
@@ -34,11 +35,15 @@ function SidebarItem({
   isActive: boolean;
   onPress: () => void;
 }) {
+  const { t } = useI18n();
   return (
     <TouchableOpacity
       style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      accessibilityLabel={t("{{title}} tab", { title: t(route.title) })}
     >
       <TabIcon
         name={route.icon}
@@ -51,13 +56,14 @@ function SidebarItem({
           isActive && styles.sidebarItemTextActive,
         ]}
       >
-        {route.title}
+        {t(route.title)}
       </Text>
     </TouchableOpacity>
   );
 }
 
 function TabletLayout() {
+  const { t } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
   const { session } = useAuthStore();
@@ -112,6 +118,7 @@ function TabletLayout() {
 }
 
 export default function TabsLayout() {
+  const { t } = useI18n();
   const { isTablet } = useDeviceSize();
   const insets = useSafeAreaInsets();
   const { session } = useAuthStore();
@@ -191,14 +198,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="discover"
         options={{
-          title: "Discover",
+      title: t("Discover"),
           tabBarIcon: ({ color }) => <TabIcon name="search" color={color} />,
         }}
       />
       <Tabs.Screen
         name="friends"
         options={{
-          title: "Friends",
+      title: t("Friends"),
           tabBarIcon: ({ color }) => <TabIcon name="people" color={color} />,
           tabBarBadge:
             pendingFriendRequests > 0 ? pendingFriendRequests : undefined,
@@ -211,14 +218,14 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="stats"
         options={{
-          title: "Stats",
+      title: t("Stats"),
           tabBarIcon: ({ color }) => <TabIcon name="bar-chart" color={color} />,
         }}
       />
       <Tabs.Screen
         name="top"
         options={{
-          title: "Top",
+      title: t("Top"),
           tabBarIcon: ({ color }) => <TabIcon name="podium" color={color} />,
         }}
       />
