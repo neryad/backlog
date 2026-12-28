@@ -12,7 +12,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-iOS%20%7C%20Android-lightgrey?style=flat)](https://expo.dev)
-[![Version](https://img.shields.io/badge/Version-1.8.0-brightgreen?style=flat)](./app.json)
+[![Version](https://img.shields.io/badge/Version-1.9.0-brightgreen?style=flat)](./app.json)
 
 </div>
 
@@ -31,7 +31,7 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 ## ✨ Features
 
 ### Core
-- 🎮 **Multi-platform tracking** — Manage games across PC, PS5, PS4, Xbox, Switch, and Mobile
+- 🎮 **Multi-platform tracking** — Manage games across PC, PS5, PS4, Xbox, Switch, and Mobile, with each entry showing its platform
 - 🔍 **Game search via IGDB** — Real covers, release dates, and descriptions from the world's largest games database
 - 📋 **Status tracking** — Organize games as Backlog, Playing, Playing (Social), Completed, Paused, Dropped, or Wishlist
 - 👆 **Swipe gestures** — Swipe right → Playing, Swipe left → Completed
@@ -47,8 +47,8 @@ A mobile-first game backlog tracker built for gamers who actually want to play t
 
 ### Social & Cloud (optional account)
 - 🔐 **Account system** — Optional sign-up/login powered by Supabase Auth
-- ☁️ **Two-way cloud sync** — Merge local and cloud changes on sign-in, app resume, and while the app is active
-- 🔄 **Sync with Cloud** — Merge libraries without replacing local games; pending offline edits and deletions retry automatically
+- ☁️ **Two-way cloud sync** — Merge local and cloud changes on sign-in, app resume, and after local edits
+- 🔄 **Sync with Cloud** — Merge libraries without replacing local games; pending offline edits and deletions retry on the next app resume, local edit, or manual sync
 - 🧹 **Duplicate prevention** — Keep one entry for each IGDB game and platform while preserving notes and playtime during merge
 - 👥 **Friends** — Search users, send and accept friend requests, manage your friends list
 - 🌐 **Public profiles** — View any user's public backlog at `@username`

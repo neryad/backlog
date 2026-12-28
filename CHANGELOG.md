@@ -5,15 +5,22 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-28
+
 ### Added
-- English and Spanish localization across the app; language follows the device by default and can be changed from About.
 - Seasonal “Your Year in Games” recap with swipe-through story slides, an all-in-one summary card, and shareable 9:16 images; live preview from December 27, then final recap through February 5.
 - Yearly recap now includes the most common IGDB genre, with genres saved locally and synced to Supabase; existing library games are backfilled from IGDB when online.
+- English and Spanish localization across the app; language follows the device by default and can be changed in About.
 - Private web admin dashboard with aggregate usage metrics and inactivity review filters.
 - Community Top now uses a Bayesian weighted score to reduce the effect of small rating samples while keeping the displayed average and vote count unchanged.
 
+### Changed
+- Home game cards show platform badges so entries for the same game on different platforms are easy to distinguish.
+- Moved the next-game action beside sorting and compacted the Year in Games and swipe-tip cards to keep more library content visible.
+- Removed 30-second full-library sync polling. App-resume and local-edit syncs run silently; login and manual sync retain visible progress.
+
 ### Supabase
-- Apply the `game_genres` migration and deploy the `admin-metrics` Edge Function before release.
+- The `game_genres` migration and `admin-metrics` Edge Function are required for the complete release.
 
 ## [1.8.0] - 2026-12-27
 
