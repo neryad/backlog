@@ -118,7 +118,7 @@ export default function CommunityGameScreen() {
     );
   }
 
-  const { game, ranking, change } = data;
+  const { game, ranking, change, hasPreviousSnapshot } = data;
 
   return (
     <ScrollView
@@ -168,7 +168,7 @@ export default function CommunityGameScreen() {
           <View style={styles.rankRow}>
             <Text style={styles.rankLabel}>Current rank</Text>
             <Text style={styles.rankNumber}>#{ranking.rank}</Text>
-            <RankBadge change={change} />
+            <RankBadge change={change} showNew={hasPreviousSnapshot} />
           </View>
         )}
       </View>

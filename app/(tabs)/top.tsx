@@ -61,7 +61,7 @@ export default function TopScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>Community Top</Text>
         <Text style={styles.subtitle}>
-          Games with 3+ public ratings
+          Games with 3+ community ratings
         </Text>
       </View>
       <FlatList

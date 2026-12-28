@@ -6,11 +6,13 @@ import { fontFamily, fontSize } from "../../constants/typography";
 
 type Props = {
   change: number | null;
+  showNew?: boolean;
   size?: "sm" | "md";
 };
 
-export function RankBadge({ change, size = "md" }: Props) {
-  const isNew = change === null;
+export function RankBadge({ change, showNew = true, size = "md" }: Props) {
+  const isNew = change === null && showNew;
+  const hasNoBaseline = change === null && !showNew;
   const isUp = change !== null && change > 0;
   const isDown = change !== null && change < 0;
   const isSame = change !== null && change === 0;
@@ -29,6 +31,8 @@ export function RankBadge({ change, size = "md" }: Props) {
 
   const label = isNew
     ? "NEW"
+    : hasNoBaseline
+      ? "—"
     : isSame
       ? "—"
       : `${Math.abs(change ?? 0)}`;
@@ -43,7 +47,7 @@ export function RankBadge({ change, size = "md" }: Props) {
         { backgroundColor: color + "22", paddingHorizontal: padding },
       ]}
     >
-      {!isNew && !isSame && (
+      {!isNew && !isSame && !hasNoBaseline && (
         <Ionicons
           name={iconName}
           size={size === "sm" ? 10 : 12}
