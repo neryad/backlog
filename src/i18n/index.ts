@@ -36,6 +36,7 @@ const es: Record<string, string> = {
   "Syncing cloud library...": "Sincronizando la biblioteca en la nube...",
   "Swipe right to mark Playing, or left to mark Completed.":
     "Desliza a la derecha para marcarlo como Jugando o a la izquierda para marcarlo como Completado.",
+  "Swipe: → Playing · ← Completed": "Desliza: → Jugando · ← Completado",
   "Pick next game to play": "Elegir el próximo juego",
   "Moved to Playing 🎮": "Movido a Jugando 🎮",
   "Marked as Completed ✅": "Marcado como Completado ✅",

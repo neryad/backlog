@@ -1,5 +1,6 @@
 import { db, getActiveOwnerId } from "../schema";
 import { Game, GameEntry } from "../../types/game";
+import { PLATFORMS } from "../../constants/platforms";
 import { v4 as uuidv4 } from "uuid";
 import { GameSearchResult } from "../../types/igdb.types";
 
@@ -59,6 +60,7 @@ function mapEntry(row: GameRow): GameEntry {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     isPublic: row.is_public !== 0,
+    platform: PLATFORMS.find((platform) => platform.id === row.platform_id),
     game: row.title
       ? ({
           id: row.game_id,

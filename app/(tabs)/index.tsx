@@ -477,7 +477,7 @@ import { YearlyRecapModal } from "../../src/features/yearly-recap/YearlyRecapMod
 import { useYearlyRecap } from "../../src/features/yearly-recap/useYearlyRecap";
 import { useI18n } from "../../src/i18n";
 
-const FAB_SIZE = 48;
+const NEXT_GAME_BUTTON_SIZE = 44;
 
 const SORT_OPTIONS = [
   { value: "recently-added", label: "Recent" },
@@ -525,8 +525,7 @@ export default function BacklogScreen() {
   const toastOpacity = useRef(new Animated.Value(0)).current;
   const toastTranslateY = useRef(new Animated.Value(8)).current;
 
-  const fabBottom = spacing.lg + safeBottom;
-  const listPaddingBottom = fabBottom + FAB_SIZE + spacing.lg;
+  const listPaddingBottom = spacing.lg + safeBottom;
 
   useEffect(() => {
     navigation.setOptions({
@@ -722,15 +721,15 @@ export default function BacklogScreen() {
             >
               <Ionicons
                 name="swap-horizontal-outline"
-                size={18}
+                size={16}
                 color={colors.primary}
               />
               <Text style={styles.swipeHintText}>
-                {t("Swipe right to mark Playing, or left to mark Completed.")}
+                {t("Swipe: → Playing · ← Completed")}
               </Text>
               <Ionicons
                 name="close"
-                size={18}
+                size={16}
                 color={colors.foregroundMuted}
               />
             </TouchableOpacity>
@@ -744,11 +743,22 @@ export default function BacklogScreen() {
               />
 
               <View style={styles.sortRow}>
-                <SortDropdown
-                  value={sortBy}
-                  options={SORT_OPTIONS}
-                  onChange={setSortBy}
-                />
+                <View style={styles.sortDropdown}>
+                  <SortDropdown
+                    value={sortBy}
+                    options={SORT_OPTIONS}
+                    onChange={setSortBy}
+                  />
+                </View>
+                <TouchableOpacity
+                  style={styles.nextGameButton}
+                  onPress={() => setShowNextToPlay(true)}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("Pick next game to play")}
+                >
+                  <Ionicons name="shuffle" size={18} color={colors.foreground} />
+                </TouchableOpacity>
               </View>
             </View>
           )}
@@ -815,7 +825,7 @@ export default function BacklogScreen() {
         style={[
           styles.toast,
           {
-            bottom: fabBottom + FAB_SIZE + spacing.sm,
+            bottom: spacing.lg + safeBottom + NEXT_GAME_BUTTON_SIZE + spacing.sm,
             opacity: toastOpacity,
             transform: [{ translateY: toastTranslateY }],
           },
@@ -824,23 +834,6 @@ export default function BacklogScreen() {
       >
         <Text style={styles.toastText}>{toastMessage}</Text>
       </Animated.View>
-
-      {/* FAB (FIX REAL) */}
-      <TouchableOpacity
-        style={[
-          styles.fab,
-          {
-            bottom: fabBottom,
-            right: spacing.lg,
-          },
-        ]}
-        onPress={() => setShowNextToPlay(true)}
-        activeOpacity={0.85}
-        accessibilityRole="button"
-        accessibilityLabel={t("Pick next game to play")}
-      >
-        <Ionicons name="shuffle" size={18} color={colors.foreground} />
-      </TouchableOpacity>
 
       <NextToPlayModal
         visible={showNextToPlay}
@@ -907,7 +900,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.md,
     marginTop: spacing.sm,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
     borderRadius: radius.md,
     backgroundColor: colors.card,
     borderWidth: 1,
@@ -917,7 +910,7 @@ const styles = StyleSheet.create({
     color: colors.foregroundMuted,
     flex: 1,
     fontSize: 12,
-    lineHeight: 17,
+    lineHeight: 16,
   },
 
   controls: {
@@ -928,9 +921,26 @@ const styles = StyleSheet.create({
   },
 
   sortRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
     paddingHorizontal: spacing.md,
     marginTop: spacing.sm,
     paddingBottom: spacing.sm,
+  },
+
+  sortDropdown: {
+    flex: 1,
+  },
+
+  nextGameButton: {
+    width: NEXT_GAME_BUTTON_SIZE,
+    height: NEXT_GAME_BUTTON_SIZE,
+    borderRadius: NEXT_GAME_BUTTON_SIZE / 2,
+    backgroundColor: colors.primary,
+    alignItems: "center",
+    justifyContent: "center",
+    ...shadows.elevated,
   },
 
   listContent: {
@@ -981,17 +991,6 @@ const styles = StyleSheet.create({
     color: colors.foreground,
     fontFamily: fontFamily.sansBold,
     fontSize: 15,
-  },
-
-  fab: {
-    position: "absolute",
-    width: FAB_SIZE,
-    height: FAB_SIZE,
-    borderRadius: FAB_SIZE / 2,
-    backgroundColor: colors.primary,
-    justifyContent: "center",
-    alignItems: "center",
-    ...shadows.elevated,
   },
 
   toast: {

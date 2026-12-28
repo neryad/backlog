@@ -213,7 +213,9 @@ function GameCard({ item, onPress }: Props) {
           </Text>
 
           {item.platform && (
-            <Text style={styles.platform}>· {item.platform.shortName}</Text>
+            <View style={styles.platformBadge}>
+              <Text style={styles.platform}>{item.platform.shortName}</Text>
+            </View>
           )}
         </View>
       </View>
@@ -283,9 +285,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fontFamily.sansMedium,
   },
+  platformBadge: {
+    backgroundColor: colors.cardElevated,
+    borderRadius: radius.sm,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+  },
   platform: {
     fontSize: 12,
     color: colors.foregroundMuted,
+    fontFamily: fontFamily.sansMedium,
   },
   rating: {
     color: colors.warning,
