@@ -18,6 +18,7 @@ import {
 } from "../../../src/features/top/useCommunityGameDetail";
 import { RankBadge } from "../../../src/features/top/RankBadge";
 import { Avatar } from "../../../src/components/Avatar";
+import { useI18n } from "../../../src/i18n";
 
 type SortMode = "recent" | "highest";
 
@@ -35,6 +36,7 @@ function formatRelativeDate(iso: string): string {
 }
 
 export default function CommunityGameScreen() {
+  const { t } = useI18n();
   const { igdbId } = useLocalSearchParams<{ igdbId: string }>();
   const router = useRouter();
   const id = Number(igdbId);
@@ -113,14 +115,14 @@ export default function CommunityGameScreen() {
           size={48}
           color={colors.foregroundMuted}
         />
-        <Text style={styles.errorTitle}>Could not load game</Text>
+        <Text style={styles.errorTitle}>{t("Could not load game")}</Text>
         <TouchableOpacity
           style={styles.retryButton}
           onPress={() => void refetch()}
           accessibilityRole="button"
-          accessibilityLabel="Retry loading game details"
+          accessibilityLabel={t("Retry loading game details")}
         >
-          <Text style={styles.retryButtonText}>Try again</Text>
+          <Text style={styles.retryButtonText}>{t("Try again")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -134,9 +136,9 @@ export default function CommunityGameScreen() {
           size={48}
           color={colors.foregroundMuted}
         />
-        <Text style={styles.errorTitle}>This game is not ranked right now</Text>
+        <Text style={styles.errorTitle}>{t("This game is not ranked right now")}</Text>
         <Text style={styles.errorSub}>
-          It may no longer have enough ratings to appear in Community Top.
+          {t("It may no longer have enough ratings to appear in Community Top.")}
         </Text>
       </View>
     );

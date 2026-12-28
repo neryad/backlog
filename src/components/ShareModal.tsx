@@ -18,6 +18,7 @@ import { colors, spacing, radius } from "../constants/theme";
 import { fontFamily } from "../constants/typography";
 import { GameEntry } from "../types/game";
 import { BacklogShareTemplate } from "../constants/shareCardThemes";
+import { useI18n } from "../i18n";
 
 type Props = {
   visible: boolean;
@@ -38,6 +39,7 @@ export function ShareModal({
   label,
   onChangeTemplate,
 }: Props) {
+  const { t } = useI18n();
   const shareCardRef = useRef<View>(null);
   const [isSharing, setIsSharing] = useState(false);
   const { bottom } = useSafeAreaInsets();
@@ -47,7 +49,7 @@ export function ShareModal({
     try {
       setIsSharing(true);
       await shareViewAsImage(shareCardRef, {
-        dialogTitle: "Share your top card",
+        dialogTitle: t("Share your top card"),
       });
     } finally {
       setIsSharing(false);
@@ -70,7 +72,7 @@ export function ShareModal({
         <View style={styles.handle} />
 
         <View style={styles.header}>
-          <Text style={styles.title}>Share Top List</Text>
+          <Text style={styles.title}>{t("Share Top List")}</Text>
           <TouchableOpacity
             onPress={onClose}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -103,7 +105,7 @@ export function ShareModal({
                   activeOpacity={0.75}
                 >
                   <Text style={[styles.chipText, isActive && styles.chipTextActive]}>
-                    {option.label}
+                    {t(option.label)}
                   </Text>
                 </TouchableOpacity>
               );
@@ -119,7 +121,7 @@ export function ShareModal({
             activeOpacity={0.85}
           >
             <Text style={styles.shareBtnText}>
-              {isSharing ? "Generating..." : "Share Card"}
+              {isSharing ? t("Generating...") : t("Share Card")}
             </Text>
           </TouchableOpacity>
         </View>

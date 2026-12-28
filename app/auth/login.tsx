@@ -15,8 +15,10 @@ import { supabase } from "../../src/lib/supabase";
 import { authRedirectUrl } from "../../src/lib/authRedirect";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { fontFamily } from "../../src/constants/typography";
+import { useI18n } from "../../src/i18n";
 
 export default function LoginScreen() {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -27,7 +29,7 @@ export default function LoginScreen() {
 
   async function handleLogin() {
     if (!email || !password) {
-      setError("Please fill in all fields.");
+      setError(t("Please fill in all fields."));
       return;
     }
     setLoading(true);
@@ -48,7 +50,7 @@ export default function LoginScreen() {
 
   async function handleForgotPassword() {
     if (!email.trim()) {
-      setError("Enter your email first, then tap Forgot password.");
+      setError(t("Enter your email first, then tap Forgot password."));
       return;
     }
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
@@ -70,14 +72,14 @@ export default function LoginScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <View style={styles.inner}>
-        <Text style={styles.title}>Welcome back</Text>
-        <Text style={styles.subtitle}>Sign in to sync your backlog</Text>
+        <Text style={styles.title}>{t("Welcome back")}</Text>
+        <Text style={styles.subtitle}>{t("Sign in to sync your backlog")}</Text>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text style={styles.error}>{t(error)}</Text>}
 
         <TextInput
           style={styles.input}
-          placeholder="Email"
+          placeholder={t("Email")}
           placeholderTextColor={colors.foregroundMuted}
           value={email}
           onChangeText={setEmail}
@@ -92,7 +94,7 @@ export default function LoginScreen() {
           <TextInput
             ref={passwordRef}
             style={styles.passwordInput}
-            placeholder="Password"
+            placeholder={t("Password")}
             placeholderTextColor={colors.foregroundMuted}
             value={password}
             onChangeText={setPassword}
@@ -117,7 +119,7 @@ export default function LoginScreen() {
           style={styles.forgotBtn}
           onPress={handleForgotPassword}
         >
-          <Text style={styles.forgotText}>Forgot password?</Text>
+          <Text style={styles.forgotText}>{t("Forgot password?")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -129,7 +131,7 @@ export default function LoginScreen() {
           {loading ? (
             <ActivityIndicator color={colors.primaryForeground} />
           ) : (
-            <Text style={styles.btnText}>Sign In</Text>
+            <Text style={styles.btnText}>{t("Sign In")}</Text>
           )}
         </TouchableOpacity>
 
@@ -138,8 +140,8 @@ export default function LoginScreen() {
           style={styles.link}
         >
           <Text style={styles.linkText}>
-            Don't have an account?{" "}
-            <Text style={styles.linkAccent}>Sign up</Text>
+            {t("Don't have an account?")} {" "}
+            <Text style={styles.linkAccent}>{t("Sign up")}</Text>
           </Text>
         </TouchableOpacity>
       </View>

@@ -247,8 +247,10 @@ import { colors, radius, spacing } from "../../src/constants/theme";
 import AddGameSheet from "../../src/features/search/AddGameSheet";
 import { fontFamily } from "../../src/constants/typography";
 import AboutModal from "../../src/features/about/AboutModal";
+import { useI18n } from "../../src/i18n";
 
 export default function DiscoverScreen() {
+  const { t } = useI18n();
   const navigation = useNavigation();
   const { isTablet } = useDeviceSize();
   const [showAbout, setShowAbout] = useState(false);
@@ -271,7 +273,7 @@ export default function DiscoverScreen() {
             justifyContent: "center",
           }}
           accessibilityRole="button"
-          accessibilityLabel="About game discovery"
+          accessibilityLabel={t("About game discovery")}
         >
           <Ionicons
             name="information-circle-outline"
@@ -346,15 +348,15 @@ export default function DiscoverScreen() {
 
         <TextInput
           style={styles.input}
-          placeholder="Search games..."
+          placeholder={t("Search games...")}
           placeholderTextColor={colors.foregroundMuted}
           value={query}
           onChangeText={setQuery}
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
-          accessibilityLabel="Search games"
-          accessibilityHint="Enter a game title to search the catalog"
+          accessibilityLabel={t("Search games")}
+          accessibilityHint={t("Enter a game title to search the catalog")}
         />
 
         {isFetching && (
@@ -370,9 +372,9 @@ export default function DiscoverScreen() {
             size={48}
             color={colors.foregroundMuted}
           />
-          <Text style={styles.emptyTitle}>Discover games</Text>
+          <Text style={styles.emptyTitle}>{t("Discover games")}</Text>
           <Text style={styles.emptySub}>
-            Search any game and add it to your backlog
+            {t("Search any game and add it to your backlog")}
           </Text>
         </View>
       )}
@@ -381,17 +383,17 @@ export default function DiscoverScreen() {
       {error && (
         <View style={styles.errorContainer}>
           <Text style={styles.errorEmoji}>⚠️</Text>
-          <Text style={styles.errorTitle}>Search unavailable</Text>
+          <Text style={styles.errorTitle}>{t("Search unavailable")}</Text>
           <Text style={styles.errorSub}>
-            Check your connection and try again
+            {t("Check your connection and try again")}
           </Text>
           <TouchableOpacity
             style={styles.retryButton}
             onPress={() => void refetch()}
             accessibilityRole="button"
-            accessibilityLabel="Retry game search"
+            accessibilityLabel={t("Retry game search")}
           >
-            <Text style={styles.retryButtonText}>Try again</Text>
+            <Text style={styles.retryButtonText}>{t("Try again")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -408,7 +410,7 @@ export default function DiscoverScreen() {
         ListEmptyComponent={
           debouncedQuery.length > 2 && !isFetching && !error ? (
             <Text style={styles.emptyResults}>
-              No results for "{debouncedQuery}"
+              {t('No results for "{{query}}"', { query: debouncedQuery })}
             </Text>
           ) : null
         }

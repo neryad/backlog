@@ -14,6 +14,7 @@ import { colors, radius, spacing } from "../constants/theme";
 import { fontFamily, fontSize } from "../constants/typography";
 import type { UpdateCheckResult } from "../hooks/useAppUpdateCheck";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useI18n } from "../i18n";
 
 type Props = Pick<
   UpdateCheckResult,
@@ -21,6 +22,7 @@ type Props = Pick<
 >;
 
 export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissModal }: Props) {
+  const { t } = useI18n();
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(400)).current;
   const backdropOpacity = useRef(new Animated.Value(0)).current;
@@ -90,17 +92,17 @@ export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissM
               </View>
             </View>
 
-            <Text style={styles.title}>New version available</Text>
+            <Text style={styles.title}>{t("New version available")}</Text>
 
             <Text style={styles.description}>
               {isForceUpdate
-                ? "This update is required to continue using Playlogged. It includes important performance improvements and new features."
-                : "A new version of Playlogged is available. Update now to enjoy the latest improvements and features."}
+                ? t("This update is required to continue using Playlogged. It includes important performance improvements and new features.")
+                : t("A new version of Playlogged is available. Update now to enjoy the latest improvements and features.")}
             </Text>
 
             {isForceUpdate && (
               <View style={styles.forceBadge}>
-                <Text style={styles.forceBadgeText}>• Required update</Text>
+                <Text style={styles.forceBadgeText}>• {t("Required update")}</Text>
               </View>
             )}
 
@@ -111,7 +113,7 @@ export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissM
               ]}
               onPress={handleUpdate}
             >
-              <Text style={styles.primaryButtonText}>Update now</Text>
+              <Text style={styles.primaryButtonText}>{t("Update now")}</Text>
             </Pressable>
 
             {!isForceUpdate && (
@@ -122,7 +124,7 @@ export function UpdateModal({ storeUrl, isForceUpdate, shouldShowModal, dismissM
                 ]}
                 onPress={dismissModal}
               >
-                <Text style={styles.secondaryButtonText}>Maybe later</Text>
+                <Text style={styles.secondaryButtonText}>{t("Maybe later")}</Text>
               </Pressable>
             )}
           </View>

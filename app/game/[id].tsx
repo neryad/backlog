@@ -25,6 +25,7 @@ import {
 import { shareViewAsImage } from "../../src/utils/share";
 import { fontFamily } from "../../src/constants/typography";
 import { useDeviceSize } from "../../src/hooks/useDeviceSize";
+import { useI18n } from "../../src/i18n";
 
 const STATUSES: { value: GameStatus; label: string; color: string }[] = [
   { value: "backlog", label: "Backlog", color: colors.foregroundMuted },
@@ -37,6 +38,7 @@ const STATUSES: { value: GameStatus; label: string; color: string }[] = [
 ];
 
 export default function GameDetailScreen() {
+  const { t } = useI18n();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { isTablet } = useDeviceSize();
@@ -105,10 +107,10 @@ export default function GameDetailScreen() {
   }
 
   function handleDelete() {
-    Alert.alert("Remove Game", `Remove "${game?.title}"?`, [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Remove Game"), t('Remove "{{title}}"?', { title: game?.title ?? "" }), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Remove",
+        text: t("Remove"),
         style: "destructive",
         onPress: () => {
           remove();
@@ -143,7 +145,7 @@ export default function GameDetailScreen() {
     try {
       setIsSharing(true);
       await shareViewAsImage(shareCardRef, {
-        dialogTitle: "Share your game",
+        dialogTitle: t("Share your game"),
       });
     } finally {
       setIsSharing(false);
@@ -158,7 +160,7 @@ export default function GameDetailScreen() {
       keyboardShouldPersistTaps="handled"
       keyboardDismissMode="interactive"
     >
-      <Stack.Screen options={{ title: game?.title ?? "Game" }} />
+      <Stack.Screen options={{ title: game?.title ?? t("Game") }} />
       {/* HERO */}
       {isTablet ? (
         <View style={styles.heroTablet}>
@@ -198,14 +200,14 @@ export default function GameDetailScreen() {
       {/* SUMMARY */}
       {game?.summary && (
         <View style={styles.section}>
-          <Text style={styles.sectionLabel}>About</Text>
+          <Text style={styles.sectionLabel}>{t("About")}</Text>
           <Text style={styles.summary}>{game.summary}</Text>
         </View>
       )}
 
       {/* STATUS */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Status</Text>
+        <Text style={styles.sectionLabel}>{t("Status")}</Text>
 
         <View style={styles.chips}>
           {STATUSES.map((s) => {
@@ -230,7 +232,7 @@ export default function GameDetailScreen() {
                     active && { color: s.color },
                   ]}
                 >
-                  {s.label}
+                  {t(s.label)}
                 </Text>
               </TouchableOpacity>
             );
@@ -240,7 +242,7 @@ export default function GameDetailScreen() {
 
       {/* RATING */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Your Rating</Text>
+        <Text style={styles.sectionLabel}>{t("Your Rating")}</Text>
 
         <View style={styles.ratingRow}>
           {[1,2,3,4,5,6,7,8,9,10].map((n) => {
@@ -274,7 +276,7 @@ export default function GameDetailScreen() {
 
       {/* HOURS */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Hours Played</Text>
+        <Text style={styles.sectionLabel}>{t("Hours Played")}</Text>
 
         <View style={styles.hoursRow}>
           <TextInput
@@ -284,7 +286,7 @@ export default function GameDetailScreen() {
             onBlur={handleSaveHours}
             keyboardType="decimal-pad"
           />
-          <Text style={styles.hoursLabel}>hrs</Text>
+          <Text style={styles.hoursLabel}>{t("hrs")}</Text>
 
           {savingHours && (
             <ActivityIndicator size="small" color={colors.primary} />
@@ -301,7 +303,7 @@ export default function GameDetailScreen() {
         style={styles.section}
       >
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionLabel}>Notes</Text>
+          <Text style={styles.sectionLabel}>{t("Notes")}</Text>
 
           {!editingNotes && (
             <TouchableOpacity
@@ -310,7 +312,7 @@ export default function GameDetailScreen() {
                 handleFocusNotes();
               }}
             >
-              <Text style={styles.editBtn}>Edit</Text>
+              <Text style={styles.editBtn}>{t("Edit")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -324,12 +326,12 @@ export default function GameDetailScreen() {
               onChangeText={setNotesValue}
               multiline
               autoFocus
-              placeholder="Add your thoughts..."
+              placeholder={t("Add your thoughts...")}
               placeholderTextColor={colors.foregroundMuted}
             />
 
             <TouchableOpacity style={styles.saveBtn} onPress={handleSaveNotes}>
-              <Text style={styles.saveBtnText}>Save Notes</Text>
+              <Text style={styles.saveBtnText}>{t("Save Notes")}</Text>
             </TouchableOpacity>
           </>
         ) : (
@@ -340,7 +342,7 @@ export default function GameDetailScreen() {
             }}
           >
             <Text style={entry.notes ? styles.notes : styles.notesEmpty}>
-              {entry.notes || "Tap to add notes..."}
+              {entry.notes || t("Tap to add notes...")}
             </Text>
           </TouchableOpacity>
         )}
@@ -350,11 +352,11 @@ export default function GameDetailScreen() {
       <View style={styles.section}>
         <View style={styles.visibilityRow}>
           <View style={styles.visibilityCopy}>
-            <Text style={styles.sectionLabel}>Public community review</Text>
+            <Text style={styles.sectionLabel}>{t("Public community review")}</Text>
             <Text style={styles.visibilityHint}>
               {entry.isPublic
-                ? "Your rating and notes are visible to everyone. You can make this private anytime."
-                : "Private — only you can see this entry. Turn this on to share it with the community."}
+                ? t("Your rating and notes are visible to everyone. You can make this private anytime.")
+                : t("Private — only you can see this entry. Turn this on to share it with the community.")}
             </Text>
           </View>
 
@@ -362,15 +364,15 @@ export default function GameDetailScreen() {
             value={entry.isPublic}
             onValueChange={setIsPublic}
             accessibilityRole="switch"
-            accessibilityLabel="Public community review"
-            accessibilityHint="Controls whether your rating and notes are visible to everyone"
+            accessibilityLabel={t("Public community review")}
+            accessibilityHint={t("Controls whether your rating and notes are visible to everyone")}
           />
         </View>
       </View>
 
       {/* SHARE */}
       <View style={styles.section}>
-        <Text style={styles.sectionLabel}>Share</Text>
+        <Text style={styles.sectionLabel}>{t("Share")}</Text>
 
         <View style={styles.shareFormatRow}>
           {([
@@ -395,7 +397,7 @@ export default function GameDetailScreen() {
                     selected && styles.shareFormatTextSelected,
                   ]}
                 >
-                  {option.label}
+                  {t(option.label)}
                 </Text>
               </TouchableOpacity>
             );
@@ -419,17 +421,17 @@ export default function GameDetailScreen() {
         >
           <Text style={styles.primaryBtnText}>
             {isSharing
-              ? "Generating..."
+              ? t("Generating...")
               : shareFormat === "story"
-                ? "Share Story"
-                : "Share Square Card"}
+                ? t("Share Story")
+                : t("Share Square Card")}
           </Text>
         </TouchableOpacity>
       </View>
 
       {/* DELETE */}
       <TouchableOpacity style={styles.dangerBtn} onPress={handleDelete}>
-        <Text style={styles.dangerText}>Remove from Backlog</Text>
+        <Text style={styles.dangerText}>{t("Remove from Backlog")}</Text>
       </TouchableOpacity>
     </ScrollView>
   );

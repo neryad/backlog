@@ -2,6 +2,7 @@ import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { APP_NAME, BacklogShareTemplate, BACKLOG_TEMPLATE_PALETTE } from "../constants/shareCardThemes";
 import { colors } from "../constants/colors";
+import { useI18n } from "../i18n";
 
 type Props = {
   username: string;
@@ -24,6 +25,7 @@ const PLATFORMS = [
 ];
 
 export function GamingIdsShareCard({ username, ids, template = "neon" }: Props) {
+  const { t } = useI18n();
   const palette = BACKLOG_TEMPLATE_PALETTE[template];
   const activePlatforms = PLATFORMS.filter((p) => ids[p.key]);
 
@@ -35,7 +37,7 @@ export function GamingIdsShareCard({ username, ids, template = "neon" }: Props) 
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.appName, { color: palette.kicker }]}>{APP_NAME}</Text>
-        <Text style={styles.headline}>Find me on</Text>
+        <Text style={styles.headline}>{t("Find me on")}</Text>
         <Text style={[styles.username, { color: palette.kicker }]}>@{username}</Text>
       </View>
 
@@ -47,7 +49,7 @@ export function GamingIdsShareCard({ username, ids, template = "neon" }: Props) 
               <Text style={[styles.badgeText, { color: p.color }]}>{p.badge}</Text>
             </View>
             <View style={styles.rowInfo}>
-              <Text style={[styles.platformLabel, { color: palette.kicker }]}>{p.label}</Text>
+              <Text style={[styles.platformLabel, { color: palette.kicker }]}>{t(p.label)}</Text>
               <Text style={styles.platformId}>{ids[p.key]}</Text>
             </View>
           </View>

@@ -4,6 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { colors, radius, spacing } from "../../constants/theme";
 import { fontFamily } from "../../constants/typography";
 import { YearlyRecap } from "../../db/queries/stats";
+import { useI18n } from "../../i18n";
 
 type Props = {
   recap: YearlyRecap;
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export function YearlyRecapCard({ recap, isPreview, onPress }: Props) {
+  const { t } = useI18n();
   const activity = recap.addedGames + recap.completedGames;
   if (activity === 0) return null;
 
@@ -21,22 +23,25 @@ export function YearlyRecapCard({ recap, isPreview, onPress }: Props) {
       onPress={onPress}
       activeOpacity={0.82}
       accessibilityRole="button"
-      accessibilityLabel={`Open your ${recap.year} year in games recap`}
+      accessibilityLabel={t("Open your {{year}} year in games recap", { year: recap.year })}
     >
       <View style={styles.iconWrap}>
         <Ionicons name="sparkles-outline" size={22} color={colors.primary} />
       </View>
       <View style={styles.copy}>
-        <Text style={styles.kicker}>YOUR YEAR IN GAMES</Text>
+        <Text style={styles.kicker}>{t("YOUR YEAR IN GAMES")}</Text>
         <Text style={styles.title}>
           {isPreview
-            ? `Preview your ${recap.year} recap`
-            : `Your ${recap.year} recap is ready`}
+            ? t("Preview your {{year}} recap", { year: recap.year })
+            : t("Your {{year}} recap is ready", { year: recap.year })}
         </Text>
         <Text style={styles.subtitle}>
           {isPreview
-            ? "Live preview · updates through Dec 31"
-            : `${recap.addedGames} added · ${recap.completedGames} completed`}
+            ? t("Live preview · updates through Dec 31")
+            : t("{{added}} added · {{completed}} completed", {
+                added: recap.addedGames,
+                completed: recap.completedGames,
+              })}
         </Text>
       </View>
       <Ionicons name="chevron-forward" size={20} color={colors.foregroundMuted} />

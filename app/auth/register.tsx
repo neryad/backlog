@@ -18,8 +18,10 @@ import { supabase } from "../../src/lib/supabase";
 import { authRedirectUrl } from "../../src/lib/authRedirect";
 import { colors, spacing, radius } from "../../src/constants/theme";
 import { fontFamily } from "../../src/constants/typography";
+import { useI18n } from "../../src/i18n";
 
 export default function RegisterScreen() {
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -52,27 +54,27 @@ export default function RegisterScreen() {
     const normalizedUsername = username.trim().toLowerCase();
 
     if (!normalizedEmail || !normalizedUsername || !password || !confirmPassword) {
-      setError("Please fill in all fields.");
+      setError(t("Please fill in all fields."));
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError("Please enter a valid email address.");
+      setError(t("Please enter a valid email address."));
       return;
     }
     if (normalizedUsername.length < 3) {
-      setError("Username must be at least 3 characters.");
+      setError(t("Username must be at least 3 characters."));
       return;
     }
     if (!/^[a-zA-Z0-9_]+$/.test(normalizedUsername)) {
-      setError("Username can only contain letters, numbers and underscores.");
+      setError(t("Username can only contain letters, numbers and underscores."));
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      setError(t("Password must be at least 8 characters."));
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match.");
+      setError(t("Passwords do not match."));
       return;
     }
 
@@ -86,7 +88,7 @@ export default function RegisterScreen() {
       .single();
 
     if (existing) {
-      setError("Username already taken.");
+      setError(t("Username already taken."));
       setLoading(false);
       return;
     }
@@ -105,11 +107,11 @@ export default function RegisterScreen() {
 
     setLoading(false);
     if (error) {
-      setError(getFriendlyAuthError(error.message));
+      setError(t(getFriendlyAuthError(error.message)));
     } else if (!data.session) {
       Alert.alert(
-        "Check your email",
-        "Open the confirmation link before signing in to your account.",
+        t("Check your email"),
+        t("Open the confirmation link before signing in to your account."),
       );
       router.replace("/auth/login");
     } else {
@@ -126,16 +128,16 @@ export default function RegisterScreen() {
         contentContainerStyle={styles.inner}
         keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.title}>Create account</Text>
+        <Text style={styles.title}>{t("Create account")}</Text>
         <Text style={styles.subtitle}>
-          Create an account to enable cloud sync, backups, and community features
+          {t("Create an account to enable cloud sync, backups, and community features")}
         </Text>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {error && <Text style={styles.error}>{t(error)}</Text>}
 
         <TextInput
           style={styles.input}
-          placeholder="Email"
+          placeholder={t("Email")}
           placeholderTextColor={colors.foregroundMuted}
           value={email}
           onChangeText={(t) => setEmail(t.trim().toLowerCase())}
@@ -150,7 +152,7 @@ export default function RegisterScreen() {
           <TextInput
             ref={usernameRef}
             style={styles.input}
-            placeholder="Username"
+            placeholder={t("Username")}
             placeholderTextColor={colors.foregroundMuted}
             value={username}
             onChangeText={(t) => setUsername(t.toLowerCase())}
@@ -159,14 +161,14 @@ export default function RegisterScreen() {
             onSubmitEditing={() => passwordRef.current?.focus()}
             submitBehavior="submit"
           />
-          <Text style={styles.hint}>Letters, numbers and underscores only.</Text>
+          <Text style={styles.hint}>{t("Letters, numbers and underscores only.")}</Text>
         </View>
 
         <View style={styles.passwordContainer}>
           <TextInput
             ref={passwordRef}
             style={styles.passwordInput}
-            placeholder="Password (min. 8 characters)"
+            placeholder={t("Password (min. 8 characters)")}
             placeholderTextColor={colors.foregroundMuted}
             value={password}
             onChangeText={setPassword}
@@ -192,7 +194,7 @@ export default function RegisterScreen() {
           <TextInput
             ref={confirmRef}
             style={styles.passwordInput}
-            placeholder="Confirm password"
+            placeholder={t("Confirm password")}
             placeholderTextColor={colors.foregroundMuted}
             value={confirmPassword}
             onChangeText={setConfirmPassword}
@@ -224,36 +226,33 @@ export default function RegisterScreen() {
               size={16}
               color={colors.foregroundMuted}
             />
-            <Text style={styles.consentHeaderText}>Data & Privacy</Text>
+            <Text style={styles.consentHeaderText}>{t("Data & Privacy")}</Text>
           </TouchableOpacity>
 
           {dataExpanded && (
             <View style={styles.consentBody}>
               <Text style={styles.consentBodyText}>
-                When you create an account, the following data will be synced to
-                the cloud to enable cross-device backup and community features:
+                {t("When you create an account, the following data will be synced to the cloud to enable cross-device backup and community features:")}
               </Text>
               <View style={styles.dataList}>
                 <Text style={styles.dataItem}>
-                  • Email address (authentication only)
+                  {t("• Email address (authentication only)")}
                 </Text>
                 <Text style={styles.dataItem}>
-                  • Username and display name (visible in public reviews)
+                  {t("• Username and display name (visible in public reviews)")}
                 </Text>
                 <Text style={styles.dataItem}>
-                  • Game library: titles, statuses, ratings, notes, hours played
+                  {t("• Game library: titles, statuses, ratings, notes, hours played")}
                 </Text>
                 <Text style={styles.dataItem}>
-                  • Platform IDs (PSN, Xbox, Steam, etc.)
+                  {t("• Platform IDs (PSN, Xbox, Steam, etc.)")}
                 </Text>
               </View>
               <Text style={styles.consentBodyText}>
-                New game entries are public by default, so their ratings and
-                notes can appear in community reviews. You can make any entry
-                private at any time from its game details.
+                {t("New game entries are public by default, so their ratings and notes can appear in community reviews. You can make any entry private at any time from its game details.")}
               </Text>
               <Text style={styles.consentBodyText}>
-                You can delete your account and all associated data at any time.
+                {t("You can delete your account and all associated data at any time.")}
               </Text>
             </View>
           )}
@@ -270,23 +269,23 @@ export default function RegisterScreen() {
             color={consentChecked ? colors.primary : colors.foregroundMuted}
           />
           <Text style={styles.checkboxLabel}>
-            I agree to the{" "}
+            {t("I agree to the")} {" "}
             <Text
               style={styles.linkAccent}
               onPress={() =>
                 Linking.openURL("https://playlogged.neryad.dev/terms")
               }
             >
-              Terms of Service
+              {t("Terms of Service")}
             </Text>{" "}
-            and{" "}
+            {t("and")} {" "}
             <Text
               style={styles.linkAccent}
               onPress={() =>
                 Linking.openURL("https://playlogged.neryad.dev/privacy")
               }
             >
-              Privacy Policy
+              {t("Privacy Policy")}
             </Text>
           </Text>
         </TouchableOpacity>
@@ -300,7 +299,7 @@ export default function RegisterScreen() {
           {loading ? (
             <ActivityIndicator color={colors.foreground} />
           ) : (
-            <Text style={styles.btnText}>Create Account</Text>
+            <Text style={styles.btnText}>{t("Create Account")}</Text>
           )}
         </TouchableOpacity>
 
@@ -309,8 +308,8 @@ export default function RegisterScreen() {
           style={styles.link}
         >
           <Text style={styles.linkText}>
-            Already have an account?{" "}
-            <Text style={styles.linkAccent}>Sign in</Text>
+            {t("Already have an account?")} {" "}
+            <Text style={styles.linkAccent}>{t("Sign in")}</Text>
           </Text>
         </TouchableOpacity>
       </ScrollView>

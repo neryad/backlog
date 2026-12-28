@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { GameEntry } from "../types/game";
 import { colors, spacing, radius } from "../constants/theme";
 import { fontFamily } from "../constants/typography";
+import { useI18n } from "../i18n";
 
 type Props = {
   entries: GameEntry[];
@@ -11,11 +12,12 @@ type Props = {
 };
 
 function ShareInlineCard({ entries, onPress }: Props) {
+  const { t } = useI18n();
   return (
     <View style={styles.container}>
       <View style={styles.row}>
         <View style={styles.left}>
-          <Text style={styles.label}>TOP 3 RIGHT NOW</Text>
+          <Text style={styles.label}>{t("TOP 3 RIGHT NOW")}</Text>
           <View style={styles.covers}>
             {entries.map((entry) =>
               entry.game?.coverUrl ? (
@@ -36,9 +38,9 @@ function ShareInlineCard({ entries, onPress }: Props) {
           onPress={onPress}
           activeOpacity={0.8}
           accessibilityRole="button"
-          accessibilityLabel="Share your top three games"
+          accessibilityLabel={t("Share your top three games")}
         >
-          <Text style={styles.btnText}>Share</Text>
+          <Text style={styles.btnText}>{t("Share")}</Text>
         </TouchableOpacity>
       </View>
     </View>

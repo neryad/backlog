@@ -13,6 +13,7 @@ import { useRouter } from "expo-router";
 import { colors, spacing, radius } from "../src/constants/theme";
 import { fontFamily } from "../src/constants/typography";
 import { useUIStore } from "../src/store/ui.store";
+import { useI18n } from "../src/i18n";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
@@ -54,6 +55,7 @@ const SLIDES = [
 ];
 
 export default function OnboardingScreen() {
+  const { t } = useI18n();
   const router = useRouter();
   const { setHasSeenOnboarding } = useUIStore();
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -93,7 +95,7 @@ export default function OnboardingScreen() {
           onPress={finish}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={styles.skipText}>Skip</Text>
+          <Text style={styles.skipText}>{t("Skip")}</Text>
         </TouchableOpacity>
       )}
 
@@ -114,8 +116,8 @@ export default function OnboardingScreen() {
                 resizeMode="cover"
               />
             </View>
-            <Text style={styles.title}>{slide.title}</Text>
-            <Text style={styles.description}>{slide.description}</Text>
+            <Text style={styles.title}>{t(slide.title)}</Text>
+            <Text style={styles.description}>{t(slide.description)}</Text>
           </View>
         ))}
       </ScrollView>
@@ -135,7 +137,7 @@ export default function OnboardingScreen() {
           activeOpacity={0.85}
         >
           <Text style={styles.buttonText}>
-            {isLast ? "Get Started" : "Next"}
+            {isLast ? t("Get Started") : t("Next")}
           </Text>
         </TouchableOpacity>
       </View>

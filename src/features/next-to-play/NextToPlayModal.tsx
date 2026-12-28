@@ -11,6 +11,7 @@ import { updateEntryStatus } from "../../db/queries/game";
 import { fontFamily } from "../../constants/typography";
 import { useAuthStore } from "../../store/auth.store";
 import { syncSingleEntry } from "../../lib/sync";
+import { useI18n } from "../../i18n";
 
 type StrategyOption = {
   value: PickStrategy;
@@ -39,6 +40,7 @@ export default function NextToPlayModal({
   onClose,
   onStatusChange,
 }: Props) {
+  const { t } = useI18n();
   const router = useRouter();
   const session = useAuthStore((state) => state.session);
   const [strategy, setStrategy] = useState<PickStrategy>("random");
@@ -84,8 +86,8 @@ export default function NextToPlayModal({
 
           {phase === "pick" ? (
             <>
-              <Text style={styles.title}>What should I play?</Text>
-              <Text style={styles.subtitle}>Choose a strategy</Text>
+              <Text style={styles.title}>{t("What should I play?")}</Text>
+              <Text style={styles.subtitle}>{t("Choose a strategy")}</Text>
 
               {/* Strategy picker */}
               <View style={styles.strategies}>
@@ -118,25 +120,25 @@ export default function NextToPlayModal({
                           strategy === s.value && styles.strategyLabelActive,
                         ]}
                       >
-                        {s.label}
+                        {t(s.label)}
                       </Text>
                     </View>
-                    <Text style={styles.strategyDesc}>{s.description}</Text>
+                    <Text style={styles.strategyDesc}>{t(s.description)}</Text>
                   </TouchableOpacity>
                 ))}
               </View>
 
               <TouchableOpacity style={styles.pickBtn} onPress={handlePick}>
-                <Text style={styles.pickBtnText}>Pick a Game</Text>
+                <Text style={styles.pickBtnText}>{t("Pick a Game")}</Text>
               </TouchableOpacity>
 
               <TouchableOpacity style={styles.cancelBtn} onPress={handleClose}>
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={styles.cancelText}>{t("Cancel")}</Text>
               </TouchableOpacity>
             </>
           ) : (
             <>
-              <Text style={styles.title}>Tonight, play this:</Text>
+              <Text style={styles.title}>{t("Tonight, play this:")}</Text>
 
               {picked ? (
                 <View style={styles.result}>
@@ -158,7 +160,7 @@ export default function NextToPlayModal({
                 </View>
               ) : (
                 <View style={styles.noGames}>
-                  <Text style={styles.noGamesText}>No games in backlog.</Text>
+                  <Text style={styles.noGamesText}>{t("No games in backlog.")}</Text>
                 </View>
               )}
 
@@ -170,7 +172,7 @@ export default function NextToPlayModal({
                   >
                     <View style={styles.letsPlayContent}>
                       <Ionicons name="play-circle-outline" size={18} color={colors.foreground} />
-                      <Text style={styles.letsPlayText}>Let's Play</Text>
+                      <Text style={styles.letsPlayText}>{t("Let's Play")}</Text>
                     </View>
                   </TouchableOpacity>
 
@@ -178,13 +180,13 @@ export default function NextToPlayModal({
                     style={styles.pickBtn}
                     onPress={handlePickAgain}
                   >
-                    <Text style={styles.pickBtnText}>Pick Again</Text>
+                    <Text style={styles.pickBtnText}>{t("Pick Again")}</Text>
                   </TouchableOpacity>
                 </>
               )}
 
               <TouchableOpacity style={styles.cancelBtn} onPress={handleClose}>
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={styles.cancelText}>{t("Cancel")}</Text>
               </TouchableOpacity>
             </>
           )}

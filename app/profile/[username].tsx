@@ -17,6 +17,7 @@ import { fontFamily } from "../../src/constants/typography";
 import { Avatar } from "../../src/components/Avatar";
 
 import { useAuthStore } from "../../src/store/auth.store";
+import { useI18n } from "../../src/i18n";
 
 type Profile = {
   id: string;
@@ -94,6 +95,7 @@ const STATUS_LABELS: Record<string, string> = {
 };
 
 export default function ProfileScreen() {
+  const { t } = useI18n();
   const { username } = useGlobalSearchParams<{ username: string }>();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [entries, setEntries] = useState<RemoteEntry[]>([]);
@@ -109,17 +111,17 @@ export default function ProfileScreen() {
   const handleShare = useCallback(async () => {
     if (!profile) return;
 
-    const lines: string[] = [`@${profile.username} on Playlogged`];
-    if (profile.psn_id) lines.push(`PlayStation: ${profile.psn_id}`);
-    if (profile.xbox_gamertag) lines.push(`Xbox: ${profile.xbox_gamertag}`);
+    const lines: string[] = [`@${profile.username} ${t("on Playlogged")}`];
+    if (profile.psn_id) lines.push(`${t("PlayStation")}: ${profile.psn_id}`);
+    if (profile.xbox_gamertag) lines.push(`${t("Xbox")}: ${profile.xbox_gamertag}`);
     if (profile.switch_code)
-      lines.push(`Nintendo Switch: ${profile.switch_code}`);
-    if (profile.steam_id) lines.push(`Steam: ${profile.steam_id}`);
-    if (profile.epic_id) lines.push(`Epic Games: ${profile.epic_id}`);
+      lines.push(`${t("Nintendo Switch")}: ${profile.switch_code}`);
+    if (profile.steam_id) lines.push(`${t("Steam")}: ${profile.steam_id}`);
+    if (profile.epic_id) lines.push(`${t("Epic Games")}: ${profile.epic_id}`);
     lines.push(`\nhttps://playlogged.neryad.dev/profile/${profile.username}`);
 
     await Share.share({ message: lines.join("\n") });
-  }, [profile]);
+  }, [profile, t]);
   async function loadProfile() {
     setLoading(true);
     try {
@@ -161,7 +163,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.centered}>
         <ActivityIndicator color={colors.primary} />
-        <Text style={styles.loadingText}>Loading profile...</Text>
+        <Text style={styles.loadingText}>{t("Loading profile...")}</Text>
       </View>
     );
   }
@@ -176,7 +178,7 @@ export default function ProfileScreen() {
           size={48}
           color={colors.foregroundMuted}
         />
-        <Text style={styles.notFoundText}>User not found</Text>
+        <Text style={styles.notFoundText}>{t("User not found")}</Text>
       </View>
     );
   }
@@ -238,26 +240,26 @@ export default function ProfileScreen() {
             <View style={styles.statsRow}>
               <View style={styles.statCard}>
                 <Text style={styles.statNumber}>{total}</Text>
-                <Text style={styles.statLabel}>Public</Text>
+                <Text style={styles.statLabel}>{t("Public")}</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statNumber}>{completed}</Text>
-                <Text style={styles.statLabel}>Completed</Text>
+                <Text style={styles.statLabel}>{t("Completed")}</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statNumber}>{playing}</Text>
-                <Text style={styles.statLabel}>Playing</Text>
+                <Text style={styles.statLabel}>{t("Playing")}</Text>
               </View>
               <View style={styles.statCard}>
                 <Text style={styles.statNumber}>{avgRating ?? "—"}</Text>
-                <Text style={styles.statLabel}>Avg Rating</Text>
+                <Text style={styles.statLabel}>{t("Avg Rating")}</Text>
               </View>
             </View>
 
             {PLATFORM_META.some((p) => profile?.[p.key]) && (
               <>
                 <Text style={[styles.sectionLabel, { marginTop: spacing.sm }]}>
-                  Find me on
+                  {t("Find me on")}
                 </Text>
                 <View style={styles.platformsRow}>
                   {PLATFORM_META.filter((p) => profile?.[p.key]).map((p) => (
@@ -297,7 +299,7 @@ export default function ProfileScreen() {
                   size={18}
                   color={colors.primary}
                 />
-                <Text style={styles.commonButtonText}>Ver juegos en común</Text>
+                <Text style={styles.commonButtonText}>{t("Compare games")}</Text>
                 <Ionicons
                   name="chevron-forward"
                   size={16}
@@ -305,7 +307,7 @@ export default function ProfileScreen() {
                 />
               </TouchableOpacity>
             )}
-            <Text style={styles.sectionLabel}>Public backlog</Text>
+            <Text style={styles.sectionLabel}>{t("Public backlog")}</Text>
           </>
         }
         renderItem={({ item }) => (
@@ -349,9 +351,9 @@ export default function ProfileScreen() {
                       },
                     ]}
                   >
-                    {STATUS_LABELS[item.status] ??
+                    {t(STATUS_LABELS[item.status] ??
                       item.status.charAt(0).toUpperCase() +
-                        item.status.slice(1)}
+                        item.status.slice(1))}
                   </Text>
                 </View>
                 {item.personal_rating && (
@@ -365,7 +367,7 @@ export default function ProfileScreen() {
           </View>
         )}
         ListEmptyComponent={
-          <Text style={styles.emptyText}>No public games yet.</Text>
+          <Text style={styles.emptyText}>{t("No public games yet.")}</Text>
         }
         contentContainerStyle={styles.listContent}
       />

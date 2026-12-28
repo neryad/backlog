@@ -5,22 +5,23 @@ import { syncBacklogToSupabase } from "./sync";
 export function confirmRestoreFromCloud(
   userId: string,
   onComplete: () => void,
+  t: (key: string) => string,
 ): void {
   Alert.alert(
-    "Sync with Cloud",
-    "Your local and cloud libraries will be merged. Local games will not be removed.",
+    t("Sync with Cloud"),
+    t("Your local and cloud libraries will be merged. Local games will not be removed."),
     [
-      { text: "Cancel", style: "cancel" },
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Sync",
+        text: t("Sync"),
         onPress: async () => {
           const success = await syncBacklogToSupabase(userId);
           Alert.alert(
-            success ? "Sync complete" : "Sync failed",
+            success ? t("Sync complete") : t("Sync failed"),
             success
-              ? "Your local and cloud libraries are up to date."
-              : "Could not sync right now. Your local games are still saved; try again when connected.",
-            [{ text: "OK", onPress: onComplete }],
+              ? t("Your local and cloud libraries are up to date.")
+              : t("Could not sync right now. Your local games are still saved; try again when connected."),
+            [{ text: t("OK"), onPress: onComplete }],
           );
         },
       },

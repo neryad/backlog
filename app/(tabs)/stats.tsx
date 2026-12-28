@@ -879,6 +879,7 @@ import AboutModal from "../../src/features/about/AboutModal";
 import { YearlyRecapCard } from "../../src/features/yearly-recap/YearlyRecapCard";
 import { YearlyRecapModal } from "../../src/features/yearly-recap/YearlyRecapModal";
 import { useYearlyRecap } from "../../src/features/yearly-recap/useYearlyRecap";
+import { useI18n } from "../../src/i18n";
 
 const STATUS_META: Record<
   string,
@@ -916,6 +917,7 @@ function ProgressBar({ value, color }: any) {
 }
 
 export default function StatsScreen() {
+  const { t, language } = useI18n();
   const navigation = useNavigation();
   const [showAbout, setShowAbout] = useState(false);
   const [stats, setStats] = useState<BacklogStats | null>(null);
@@ -931,7 +933,9 @@ export default function StatsScreen() {
       headerRight: () => (
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
-          style={{ marginRight: spacing.md }}
+          style={{ marginRight: spacing.md, width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+          accessibilityRole="button"
+          accessibilityLabel={t("About stats")}
         >
           <Ionicons
             name="information-circle-outline"
@@ -955,7 +959,7 @@ export default function StatsScreen() {
     try {
       setIsSharing(true);
       await shareViewAsImage(shareCardRef, {
-        dialogTitle: "Share your stats",
+        dialogTitle: t("Share your stats"),
       });
     } finally {
       setIsSharing(false);
@@ -972,10 +976,10 @@ export default function StatsScreen() {
       
       {/* 🔥 TOP STATS */}
       <View style={styles.topCards}>
-        <StatCard label="Total Games" value={stats.total} highlight />
-        <StatCard label="Hours" value={`${Math.round(stats.totalHours)}h`} />
-        <StatCard label="Avg Rating" value={stats.avgRating || "—"} />
-        <StatCard label="Completion" value={`${stats.completionRate}%`} />
+        <StatCard label={t("Total Games")} value={stats.total} highlight />
+        <StatCard label={t("Hours")} value={`${Math.round(stats.totalHours)}h`} />
+        <StatCard label={t("Avg Rating")} value={stats.avgRating || "—"} />
+        <StatCard label={t("Completion")} value={`${stats.completionRate}%`} />
       </View>
 
       {yearlyRecap && (
@@ -990,7 +994,7 @@ export default function StatsScreen() {
 
       {/* 📊 BREAKDOWN */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Your Progress</Text>
+        <Text style={styles.sectionTitle}>{t("Your Progress")}</Text>
 
         {Object.entries(STATUS_META).map(([key, meta]) => {
           const count = stats.byStatus[key] ?? 0;
@@ -1002,7 +1006,7 @@ export default function StatsScreen() {
             <View key={key} style={styles.statusRow}>
               <View style={styles.statusHeader}>
                 <Ionicons name={meta.icon} size={16} color={meta.color} />
-                <Text style={styles.statusLabel}>{meta.label}</Text>
+                <Text style={styles.statusLabel}>{t(meta.label)}</Text>
                 <Text style={[styles.statusCount, { color: meta.color }]}>
                   {count}
                 </Text>
@@ -1017,14 +1021,14 @@ export default function StatsScreen() {
       {/* 🕒 RECENT */}
       {stats.recentlyAdded.slice(0, 3).length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recently Added</Text>
+          <Text style={styles.sectionTitle}>{t("Recently Added")}</Text>
           {stats.recentlyAdded.slice(0, 3).map((g, i) => (
             <View key={i} style={styles.recentRow}>
               <Text style={styles.recentTitle} numberOfLines={1}>
                 {g.title}
               </Text>
               <Text style={styles.recentDate}>
-                {new Date(Number(g.createdAt)).toLocaleDateString()}
+                {new Date(Number(g.createdAt)).toLocaleDateString(language)}
               </Text>
             </View>
           ))}
@@ -1033,7 +1037,7 @@ export default function StatsScreen() {
 
       {/* 📤 SHARE (AL FINAL) */}
       <View style={styles.shareSection}>
-        <Text style={styles.sectionTitle}>Share Your Stats</Text>
+        <Text style={styles.sectionTitle}>{t("Share Your Stats")}</Text>
 
         <View style={styles.sharePreview}>
           <View ref={shareCardRef} collapsable={false}>
@@ -1047,7 +1051,7 @@ export default function StatsScreen() {
           disabled={isSharing}
         >
           <Text style={styles.shareBtnText}>
-            {isSharing ? "Generating..." : "Share Stats"}
+            {isSharing ? t("Generating...") : t("Share Stats")}
           </Text>
         </TouchableOpacity>
       </View>

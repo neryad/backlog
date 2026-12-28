@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from "react-native";
 import { colors, radius, spacing } from "../constants/theme";
 import { BacklogStats, MonthlyRecap } from "../db/queries/stats";
 import { STATS_STATUS_ORDER, APP_NAME } from "../constants/shareCardThemes";
+import { useI18n } from "../i18n";
 
 type Props = {
   stats: BacklogStats;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export function StatsShareCard({ stats, monthlyRecap }: Props) {
+  const { t } = useI18n();
   const segments = useMemo(
     () =>
       STATS_STATUS_ORDER.filter((item) => (stats.byStatus[item.key] ?? 0) > 0),
@@ -25,38 +27,38 @@ export function StatsShareCard({ stats, monthlyRecap }: Props) {
       <View style={styles.headerRow}>
         <View>
           <Text style={styles.kicker}>{APP_NAME}</Text>
-          <Text style={styles.title}>Backlog Snapshot</Text>
+          <Text style={styles.title}>{t("Backlog Snapshot")}</Text>
           <Text style={styles.subtitle}>
-            Progress, playtime, and monthly momentum
+            {t("Progress, playtime, and monthly momentum")}
           </Text>
         </View>
         <View style={styles.percentBadge}>
           <Text style={styles.percentBadgeValue}>{stats.completionRate}%</Text>
-          <Text style={styles.percentBadgeLabel}>Completion</Text>
+          <Text style={styles.percentBadgeLabel}>{t("Completion")}</Text>
         </View>
       </View>
 
       <View style={styles.statGrid}>
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{stats.total}</Text>
-          <Text style={styles.statLabel}>Games tracked</Text>
+          <Text style={styles.statLabel}>{t("Games tracked")}</Text>
         </View>
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{Math.round(stats.totalHours)}h</Text>
-          <Text style={styles.statLabel}>Playtime logged</Text>
+          <Text style={styles.statLabel}>{t("Playtime logged")}</Text>
         </View>
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{stats.avgRating ?? "-"}</Text>
-          <Text style={styles.statLabel}>Avg rating</Text>
+          <Text style={styles.statLabel}>{t("Avg rating")}</Text>
         </View>
         <View style={styles.statBox}>
           <Text style={styles.statValue}>{stats.byStatus.completed ?? 0}</Text>
-          <Text style={styles.statLabel}>Games completed</Text>
+          <Text style={styles.statLabel}>{t("Games completed")}</Text>
         </View>
       </View>
 
       <View style={styles.breakdownCard}>
-        <Text style={styles.breakdownTitle}>Breakdown</Text>
+        <Text style={styles.breakdownTitle}>{t("Breakdown")}</Text>
         <View style={styles.segmentBar}>
           {segments.map((segment) => {
             const count = stats.byStatus[segment.key] ?? 0;
@@ -80,7 +82,7 @@ export function StatsShareCard({ stats, monthlyRecap }: Props) {
               <View
                 style={[styles.legendDot, { backgroundColor: segment.color }]}
               />
-              <Text style={styles.legendLabel}>{segment.label}</Text>
+              <Text style={styles.legendLabel}>{t(segment.label)}</Text>
               <Text style={styles.legendValue}>
                 {stats.byStatus[segment.key] ?? 0}
               </Text>
@@ -92,7 +94,7 @@ export function StatsShareCard({ stats, monthlyRecap }: Props) {
       {monthlyRecap ? (
         <View style={styles.monthlyCard}>
           <View style={styles.monthlyHeaderRow}>
-            <Text style={styles.monthlyTitle}>This Month</Text>
+            <Text style={styles.monthlyTitle}>{t("This Month")}</Text>
             <View style={styles.monthPill}>
               <Text style={styles.monthPillText}>
                 {monthlyRecap.monthLabel}
@@ -104,7 +106,7 @@ export function StatsShareCard({ stats, monthlyRecap }: Props) {
               <Text style={styles.monthlyStatValue}>
                 {monthlyRecap.addedThisMonth}
               </Text>
-              <Text style={styles.monthlyStatLabel}>Added</Text>
+              <Text style={styles.monthlyStatLabel}>{t("Added")}</Text>
             </View>
             <View
               style={[styles.monthlyStatBox, styles.monthlyStatBoxFeatured]}
@@ -112,7 +114,7 @@ export function StatsShareCard({ stats, monthlyRecap }: Props) {
               <Text style={styles.monthlyStatValue}>
                 {monthlyRecap.completedThisMonth}
               </Text>
-              <Text style={styles.monthlyStatLabel}>Completed</Text>
+              <Text style={styles.monthlyStatLabel}>{t("Completed")}</Text>
             </View>
           </View>
 

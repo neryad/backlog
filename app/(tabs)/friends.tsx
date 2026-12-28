@@ -19,6 +19,7 @@ import { supabase } from "../../src/lib/supabase";
 import { fontFamily } from "../../src/constants/typography";
 import AboutModal from "../../src/features/about/AboutModal";
 import { Avatar } from "../../src/components/Avatar";
+import { useI18n } from "../../src/i18n";
 
 type Profile = {
   id: string;
@@ -45,6 +46,7 @@ type Friend = {
 };
 
 export default function FriendsScreen() {
+  const { t } = useI18n();
   const { session } = useAuthStore();
   const navigation = useNavigation();
   const [showAbout, setShowAbout] = useState(false);
@@ -72,7 +74,7 @@ export default function FriendsScreen() {
             justifyContent: "center",
           }}
           accessibilityRole="button"
-          accessibilityLabel="About friends"
+          accessibilityLabel={t("About friends")}
         >
           <Ionicons
             name="information-circle-outline"
@@ -211,7 +213,7 @@ export default function FriendsScreen() {
       setSearchResults(data ?? []);
     } catch (err) {
       if (__DEV__) console.error("Search error:", err);
-      Alert.alert("Search failed", "Check your connection and try again.");
+      Alert.alert(t("Search failed"), t("Check your connection and try again."));
     }
   }
 
@@ -227,9 +229,9 @@ export default function FriendsScreen() {
 
     if (error) {
       if (error.code === "23505") {
-        Alert.alert("Already sent", "You already sent a request to this user.");
+        Alert.alert(t("Already sent"), t("You already sent a request to this user."));
       } else {
-        Alert.alert("Error", error.message);
+        Alert.alert(t("Error"), error.message);
       }
     } else {
       const profile = searchResults.find((p) => p.id === receiverId);
@@ -253,7 +255,7 @@ export default function FriendsScreen() {
       setSentRequests((prev) => prev.filter((r) => r.id !== requestId));
     } catch (err) {
       if (__DEV__) console.error("cancelRequest error:", err);
-      Alert.alert("Error", "The friend request could not be cancelled.");
+      Alert.alert(t("Error"), t("The friend request could not be cancelled."));
     }
   }
 
@@ -265,7 +267,7 @@ export default function FriendsScreen() {
 
       if (error) {
         if (__DEV__) console.error("Accept request error:", error);
-        Alert.alert("Error", `Failed to add friend: ${error.message}`);
+        Alert.alert(t("Error"), `${t("Failed to add friend:")} ${error.message}`);
         return;
       }
 
@@ -276,10 +278,10 @@ export default function FriendsScreen() {
       });
 
       await loadFriends();
-      Alert.alert("Success", "Friend added!");
+      Alert.alert(t("Success"), t("Friend added!"));
     } catch (err) {
       if (__DEV__) console.error("acceptRequest error:", err);
-      Alert.alert("Error", String(err));
+      Alert.alert(t("Error"), String(err));
     }
   }
 
@@ -292,7 +294,7 @@ export default function FriendsScreen() {
 
       if (error) {
         if (__DEV__) console.error("Reject error:", error);
-        Alert.alert("Error", `Failed to reject: ${error.message}`);
+        Alert.alert(t("Error"), `${t("Failed to reject:")} ${error.message}`);
         return;
       }
 
@@ -305,15 +307,15 @@ export default function FriendsScreen() {
       await loadFriends();
     } catch (err) {
       if (__DEV__) console.error("rejectRequest error:", err);
-      Alert.alert("Error", String(err));
+      Alert.alert(t("Error"), String(err));
     }
   }
 
   async function removeFriend(friendId: string) {
-    Alert.alert("Remove Friend", "Are you sure?", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(t("Remove Friend"), t("Are you sure?"), [
+      { text: t("Cancel"), style: "cancel" },
       {
-        text: "Remove",
+        text: t("Remove"),
         style: "destructive",
         onPress: async () => {
           try {
@@ -326,7 +328,7 @@ export default function FriendsScreen() {
 
             await loadFriends();
           } catch (err) {
-            Alert.alert("Error", String(err));
+            Alert.alert(t("Error"), String(err));
           }
         },
       },
@@ -345,18 +347,18 @@ export default function FriendsScreen() {
           size={64}
           color={colors.foregroundMuted}
         />
-        <Text style={styles.guestTitle}>Connect with friends</Text>
+        <Text style={styles.guestTitle}>{t("Connect with friends")}</Text>
         <Text style={styles.guestDesc}>
-          Create an account to add friends and see their backlogs.
+          {t("Create an account to add friends and see their backlogs.")}
         </Text>
         <TouchableOpacity
           style={styles.guestBtn}
           onPress={() => router.push("/auth/login")}
         >
-          <Text style={styles.guestBtnText}>Sign In</Text>
+          <Text style={styles.guestBtnText}>{t("Sign In")}</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.push("/auth/register")}>
-          <Text style={styles.guestLink}>Create Account</Text>
+          <Text style={styles.guestLink}>{t("Create Account")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -545,7 +547,7 @@ export default function FriendsScreen() {
         <Ionicons name="search" size={18} color={colors.foregroundMuted} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search friends..."
+          placeholder={t("Search friends...")}
           placeholderTextColor={colors.foregroundMuted}
           value={search}
           onChangeText={setSearch}
@@ -556,7 +558,7 @@ export default function FriendsScreen() {
       {/* 🔍 RESULTS (MÁS LIMPIO) */}
       {searchResults.length > 0 && (
         <View style={styles.card}>
-          <Text style={styles.sectionTitle}>Search Results</Text>
+          <Text style={styles.sectionTitle}>{t("Search Results")}</Text>
           {searchResults.map((profile, index) => (
             <View key={profile.id}>
               {index > 0 && <View style={styles.separator} />}
@@ -577,15 +579,15 @@ export default function FriendsScreen() {
                 </View>
 
                 {isFriend(profile.id) ? (
-                  <Text style={styles.friendTag}>Friends</Text>
+                  <Text style={styles.friendTag}>{t("Friends")}</Text>
                 ) : sentRequests.some((r) => r.receiver_id === profile.id) ? (
-                  <Text style={styles.pendingTag}>Pending</Text>
+                  <Text style={styles.pendingTag}>{t("Pending")}</Text>
                 ) : (
                   <TouchableOpacity
                     style={styles.addBtn}
                     onPress={() => sendRequest(profile.id)}
                   >
-                    <Text style={styles.addBtnText}>Add</Text>
+                    <Text style={styles.addBtnText}>{t("Add")}</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -603,17 +605,17 @@ export default function FriendsScreen() {
             size={40}
             color={colors.foregroundMuted}
           />
-          <Text style={styles.loadErrorTitle}>Couldn't load friends</Text>
+          <Text style={styles.loadErrorTitle}>{t("Couldn't load friends")}</Text>
           <Text style={styles.loadErrorText}>
-            Check your connection and try again.
+            {t("Check your connection and try again.")}
           </Text>
           <TouchableOpacity
             style={styles.retryBtn}
             onPress={() => void loadFriends()}
             accessibilityRole="button"
-            accessibilityLabel="Retry loading friends"
+            accessibilityLabel={t("Retry loading friends")}
           >
-            <Text style={styles.retryBtnText}>Try again</Text>
+            <Text style={styles.retryBtnText}>{t("Try again")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -626,7 +628,7 @@ export default function FriendsScreen() {
               {pendingRequests.length > 0 && (
                 <View style={styles.cardHighlight}>
                   <Text style={styles.sectionTitle}>
-                    Requests ({pendingRequests.length})
+                    {t("Requests ({{count}})", { count: pendingRequests.length })}
                   </Text>
 
                   {pendingRequests.map((req, index) => (
@@ -644,7 +646,7 @@ export default function FriendsScreen() {
                             {req.sender?.username}
                           </Text>
                           <Text style={styles.displayName}>
-                            wants to connect
+                          {t("wants to connect")}
                           </Text>
                         </View>
 
@@ -653,7 +655,7 @@ export default function FriendsScreen() {
                             style={styles.acceptBtn}
                             onPress={() => acceptRequest(req.id)}
                             accessibilityRole="button"
-                            accessibilityLabel={`Accept friend request from ${req.sender?.username ?? "user"}`}
+                            accessibilityLabel={t("Accept friend request from {{username}}", { username: req.sender?.username ?? t("user") })}
                           >
                             <Ionicons name="checkmark" size={16} color="#fff" />
                           </TouchableOpacity>
@@ -662,7 +664,7 @@ export default function FriendsScreen() {
                             style={styles.rejectBtn}
                             onPress={() => rejectRequest(req.id)}
                             accessibilityRole="button"
-                            accessibilityLabel={`Decline friend request from ${req.sender?.username ?? "user"}`}
+                            accessibilityLabel={t("Decline friend request from {{username}}", { username: req.sender?.username ?? t("user") })}
                           >
                             <Ionicons
                               name="close"
@@ -681,7 +683,7 @@ export default function FriendsScreen() {
               {sentRequests.length > 0 && (
                 <View style={styles.card}>
                   <Text style={styles.sectionTitle}>
-                    Sent ({sentRequests.length})
+                    {t("Sent ({{count}})", { count: sentRequests.length })}
                   </Text>
 
                   {sentRequests.map((req, index) => (
@@ -698,7 +700,7 @@ export default function FriendsScreen() {
                           <Text style={styles.username}>
                             {req.receiver?.username}
                           </Text>
-                          <Text style={styles.displayName}>Pending...</Text>
+                          <Text style={styles.displayName}>{t("Pending...")}</Text>
                         </View>
 
                         <TouchableOpacity
@@ -721,12 +723,12 @@ export default function FriendsScreen() {
               {/* 👥 FRIENDS */}
               <View style={styles.card}>
                 <Text style={styles.sectionTitle}>
-                  Friends ({friends.length})
+                  {t("Friends ({{count}})", { count: friends.length })}
                 </Text>
 
                 {friends.length === 0 ? (
                   <Text style={styles.emptyText}>
-                    No friends yet. Start adding people 👀
+                    {t("No friends yet. Start adding people 👀")}
                   </Text>
                 ) : (
                   friends.map((f, index) => (
@@ -768,7 +770,7 @@ export default function FriendsScreen() {
                           }}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                           accessibilityRole="button"
-                          accessibilityLabel={`Remove ${f.profile?.username ?? "friend"}`}
+                          accessibilityLabel={t("Remove {{username}}", { username: f.profile?.username ?? t("friend") })}
                         >
                           <Ionicons
                             name="person-remove-outline"

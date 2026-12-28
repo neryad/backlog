@@ -23,8 +23,10 @@ import {
 } from "../../src/lib/passwordReset";
 import { colors, radius, spacing } from "../../src/constants/theme";
 import { fontFamily } from "../../src/constants/typography";
+import { useI18n } from "../../src/i18n";
 
 export default function ResetPasswordScreen() {
+  const { t } = useI18n();
   const params = useLocalSearchParams<{ email?: string | string[] }>();
   const emailParam = Array.isArray(params.email) ? params.email[0] : params.email;
   const email = emailParam?.trim() ?? "";
@@ -37,9 +39,7 @@ export default function ResetPasswordScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sentMessage, setSentMessage] = useState(
-    email ? `We sent a code to ${email}.` : "",
-  );
+  const [didResend, setDidResend] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -68,7 +68,7 @@ export default function ResetPasswordScreen() {
     if (loading) return;
 
     if (mode === "code" && !isCompleteResetCode(code)) {
-      setError("Enter the code from the email.");
+      setError(t("Enter the code from the email."));
       return;
     }
 
@@ -122,7 +122,7 @@ export default function ResetPasswordScreen() {
       setError(resendError.message);
       return;
     }
-    setSentMessage(`We sent a new code to ${email}.`);
+    setDidResend(true);
   }
 
   if (hasSession === null) {
@@ -139,34 +139,39 @@ export default function ResetPasswordScreen() {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       <View style={styles.content}>
-        <Text style={styles.title}>Reset your password</Text>
+        <Text style={styles.title}>{t("Reset your password")}</Text>
 
         {mode === "missing-email" ? (
           <>
             <Text style={styles.subtitle}>
-              Go back to the sign-in screen and request a new code.
+              {t("Go back to the sign-in screen and request a new code.")}
             </Text>
             <TouchableOpacity
               style={styles.button}
               onPress={() => router.replace("/auth/login")}
             >
-              <Text style={styles.buttonText}>Back to sign in</Text>
+              <Text style={styles.buttonText}>{t("Back to sign in")}</Text>
             </TouchableOpacity>
           </>
         ) : (
           <>
             <Text style={styles.subtitle}>
               {mode === "code"
-                ? sentMessage
-                : "Use at least 8 characters. Your other account data will not change."}
+                ? t(
+                    didResend
+                      ? "We sent a new code to {{email}}."
+                      : "We sent a code to {{email}}.",
+                    { email },
+                  )
+                : t("Use at least 8 characters. Your other account data will not change.")}
             </Text>
-            {error && <Text style={styles.error}>{error}</Text>}
+            {error && <Text style={styles.error}>{t(error)}</Text>}
             {mode === "code" && (
               <TextInput
                 style={[styles.input, styles.codeInput]}
                 value={code}
                 onChangeText={(value) => setCode(normalizeResetCode(value))}
-                placeholder="Code from the email"
+                placeholder={t("Code from the email")}
                 placeholderTextColor={colors.foregroundMuted}
                 keyboardType="number-pad"
                 // normalizeResetCode enforces the length. A native maxLength
@@ -183,7 +188,7 @@ export default function ResetPasswordScreen() {
                 style={styles.passwordInput}
                 value={password}
                 onChangeText={setPassword}
-                placeholder="New password"
+                placeholder={t("New password")}
                 placeholderTextColor={colors.foregroundMuted}
                 secureTextEntry={!showPassword}
                 autoCapitalize="none"
@@ -206,7 +211,7 @@ export default function ResetPasswordScreen() {
                 style={styles.passwordInput}
                 value={confirmPassword}
                 onChangeText={setConfirmPassword}
-                placeholder="Confirm new password"
+                placeholder={t("Confirm new password")}
                 placeholderTextColor={colors.foregroundMuted}
                 secureTextEntry={!showConfirm}
                 autoCapitalize="none"
@@ -236,12 +241,12 @@ export default function ResetPasswordScreen() {
               {loading ? (
                 <ActivityIndicator color={colors.foreground} />
               ) : (
-                <Text style={styles.buttonText}>Set new password</Text>
+                <Text style={styles.buttonText}>{t("Set new password")}</Text>
               )}
             </TouchableOpacity>
             {mode === "code" && (
               <TouchableOpacity disabled={loading} onPress={handleResendCode}>
-                <Text style={styles.linkText}>Resend code</Text>
+                <Text style={styles.linkText}>{t("Resend code")}</Text>
               </TouchableOpacity>
             )}
           </>

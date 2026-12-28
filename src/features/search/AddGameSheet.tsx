@@ -22,6 +22,7 @@ import {
 import { useAuthStore } from "../../store/auth.store";
 import { syncSingleEntry } from "../../lib/sync";
 import { fontFamily } from "../../constants/typography";
+import { useI18n } from "../../i18n";
 
 const STATUSES: { value: GameStatus; label: string }[] = [
   { value: "backlog", label: "Backlog" },
@@ -50,11 +51,12 @@ type Props = {
 };
 
 export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
+  const { t } = useI18n();
   const [selectedPlatform, setSelectedPlatform] = useState<number>(1);
   const [selectedStatus, setSelectedStatus] = useState<GameStatus>("backlog");
   const [loading, setLoading] = useState(false);
   const { session } = useAuthStore();
-  const addActionLabel = ACTION_LABELS[selectedStatus];
+  const addActionLabel = t(ACTION_LABELS[selectedStatus]);
 
   async function handleAdd() {
     setLoading(true);
@@ -65,8 +67,8 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
       );
       if (existingEntryId) {
         Alert.alert(
-          "Game already added",
-          "This game is already in your library on this platform. Open its details to update the status or notes.",
+          t("Game already added"),
+          t("This game is already in your library on this platform. Open its details to update the status or notes."),
         );
         return;
       }
@@ -108,7 +110,7 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
         </View>
       </View>
 
-      <Text style={styles.sectionLabel}>Platform</Text>
+      <Text style={styles.sectionLabel}>{t("Platform")}</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -135,7 +137,7 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
         ))}
       </ScrollView>
 
-      <Text style={styles.sectionLabel}>Status</Text>
+      <Text style={styles.sectionLabel}>{t("Status")}</Text>
       <View style={styles.chips}>
         {STATUSES.map((s) => (
           <TouchableOpacity
@@ -152,7 +154,7 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
                 selectedStatus === s.value && styles.chipTextActive,
               ]}
             >
-              {s.label}
+              {t(s.label)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -160,7 +162,7 @@ export default function AddGameSheet({ game, onAdded, onCancel }: Props) {
 
       <View style={styles.actions}>
         <TouchableOpacity style={styles.cancelBtn} onPress={onCancel}>
-          <Text style={styles.cancelText}>Cancel</Text>
+          <Text style={styles.cancelText}>{t("Cancel")}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.addBtn}

@@ -4,6 +4,7 @@ import { Image } from "expo-image";
 import { colors, radius, spacing } from "../constants/theme";
 import { GameEntry } from "../types/game";
 import { GAME_STATUS_THEMES, APP_NAME } from "../constants/shareCardThemes";
+import { useI18n } from "../i18n";
 
 type Props = {
   entry: GameEntry;
@@ -20,6 +21,7 @@ export function GameShareCard({
   appName = APP_NAME,
   format = "square",
 }: Props) {
+  const { t } = useI18n();
   const isStory = format === "story";
   const [cardWidth, setCardWidth] = React.useState(0);
   const storyCardStyle = isStory
@@ -54,24 +56,23 @@ export function GameShareCard({
           <Text style={styles.appName}>{appName}</Text>
           <View style={[styles.statusPill, { borderColor: status.accent }]}>
             <Text style={[styles.statusText, { color: status.accent }]}>
-              {status.label}
+              {t(status.label)}
             </Text>
           </View>
         </View>
 
         <View style={styles.emptyCardBody}>
-          <Text style={styles.emptyCardTitle}>Game data unavailable</Text>
+          <Text style={styles.emptyCardTitle}>{t("Game data unavailable")}</Text>
           <Text style={styles.emptyCardText}>
-            Some game details are missing, but this entry is still ready to
-            share.
+            {t("Some game details are missing, but this entry is still ready to share.")}
           </Text>
           <View style={styles.statsGrid}>
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Hours</Text>
+              <Text style={styles.statLabel}>{t("Hours")}</Text>
               <Text style={styles.statValue}>{hours}</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Rating</Text>
+              <Text style={styles.statLabel}>{t("Rating")}</Text>
               <Text style={styles.statValue}>{rating}/10</Text>
             </View>
           </View>
@@ -112,7 +113,7 @@ export function GameShareCard({
         <Text style={styles.appName}>{appName}</Text>
         <View style={[styles.statusPill, { borderColor: status.accent }]}>
           <Text style={[styles.statusText, { color: status.accent }]}>
-            {status.label}
+            {t(status.label)}
           </Text>
         </View>
       </View>
@@ -126,26 +127,26 @@ export function GameShareCard({
           />
         ) : (
           <View style={[styles.coverPlaceholder, isStory && styles.storyCover]}>
-            <Text style={styles.coverPlaceholderText}>NO COVER</Text>
+            <Text style={styles.coverPlaceholderText}>{t("NO COVER")}</Text>
           </View>
         )}
 
         <View style={[styles.infoCol, isStory && styles.storyInfoCol]}>
           <Text style={styles.title} numberOfLines={isStory ? 3 : 2}>
-            {game?.title ?? "Unknown Game"}
+            {game?.title ?? t("Unknown Game")}
           </Text>
-          <Text style={styles.meta}>{platformName ?? "Unknown platform"}</Text>
+          <Text style={styles.meta}>{platformName ?? t("Unknown platform")}</Text>
           {game?.releaseYear ? (
             <Text style={styles.meta}>{game.releaseYear}</Text>
           ) : null}
 
           <View style={styles.statsGrid}>
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Hours</Text>
+              <Text style={styles.statLabel}>{t("Hours")}</Text>
               <Text style={styles.statValue}>{hours}</Text>
             </View>
             <View style={styles.statBox}>
-              <Text style={styles.statLabel}>Rating</Text>
+              <Text style={styles.statLabel}>{t("Rating")}</Text>
               <Text style={styles.statValue}>{rating}/10</Text>
             </View>
           </View>
@@ -155,7 +156,7 @@ export function GameShareCard({
       <Text style={styles.footerText}>
         {entry.notes?.trim()
           ? entry.notes
-          : "Logged, rated, and ready to share."}
+          : t("Logged, rated, and ready to share.")}
       </Text>
     </View>
   );

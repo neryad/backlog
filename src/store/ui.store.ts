@@ -5,6 +5,7 @@ import { GameStatus } from "../types/game";
 import { BacklogShareTemplate } from "../constants/shareCardThemes";
 
 export type SortOption = "recently-added" | "title-az" | "top-rated" | "most-played";
+export type LanguagePreference = "system" | "en" | "es";
 
 type UIStore = {
   activeFilter: GameStatus | "all";
@@ -19,6 +20,8 @@ type UIStore = {
   setHasSeenOnboarding: (seen: boolean) => void;
   hasSeenSwipeHint: boolean;
   setHasSeenSwipeHint: (seen: boolean) => void;
+  languagePreference: LanguagePreference;
+  setLanguagePreference: (language: LanguagePreference) => void;
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
   restoreVersion: number;
@@ -42,6 +45,8 @@ export const useUIStore = create<UIStore>()(
       setHasSeenOnboarding: (seen) => set({ hasSeenOnboarding: seen }),
       hasSeenSwipeHint: false,
       setHasSeenSwipeHint: (seen) => set({ hasSeenSwipeHint: seen }),
+      languagePreference: "system",
+      setLanguagePreference: (languagePreference) => set({ languagePreference }),
       _hasHydrated: false,
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
       restoreVersion: 0,
@@ -56,6 +61,7 @@ export const useUIStore = create<UIStore>()(
         shareTemplate: state.shareTemplate,
         hasSeenOnboarding: state.hasSeenOnboarding,
         hasSeenSwipeHint: state.hasSeenSwipeHint,
+        languagePreference: state.languagePreference,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);

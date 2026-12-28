@@ -8,6 +8,7 @@ import {
   BacklogShareTemplate,
   BACKLOG_TEMPLATE_PALETTE,
 } from "../constants/shareCardThemes";
+import { useI18n } from "../i18n";
 
 type Props = {
   entries: GameEntry[];
@@ -22,6 +23,7 @@ export function BacklogShareCard({
   label = "Top 3 Right Now",
   template = "neon",
 }: Props) {
+  const { t } = useI18n();
   const palette = BACKLOG_TEMPLATE_PALETTE[template];
 
   return (
@@ -41,7 +43,7 @@ export function BacklogShareCard({
           <Text style={[styles.kicker, { color: palette.kicker }]}>
             {APP_NAME}
           </Text>
-          <Text style={styles.title}>{label}</Text>
+          <Text style={styles.title}>{t(label)}</Text>
         </View>
         <View
           style={[
@@ -52,20 +54,20 @@ export function BacklogShareCard({
             },
           ]}
         >
-          <Text style={styles.totalBadgeText}>{totalGames} tracked</Text>
+          <Text style={styles.totalBadgeText}>{t("{{count}} tracked", { count: totalGames })}</Text>
         </View>
       </View>
 
       <View style={styles.list}>
         {entries.map((entry, index) => {
-          const title = entry.game?.title ?? "Unknown Game";
+          const title = entry.game?.title ?? t("Unknown Game");
           const rating = entry.personalRating
             ? `${entry.personalRating}/10`
             : "-";
           const hours =
             Number.isFinite(entry.hoursPlayed) && entry.hoursPlayed > 0
               ? `${entry.hoursPlayed}h`
-              : "No hours";
+              : t("No hours");
           const platform =
             entry.platform?.shortName ?? entry.platform?.name ?? "Platform";
 
@@ -122,7 +124,7 @@ export function BacklogShareCard({
       </View>
 
       <Text style={styles.footer}>
-        A quick snapshot of what is leading the backlog right now.
+        {t("A quick snapshot of what is leading the backlog right now.")}
       </Text>
     </View>
   );
