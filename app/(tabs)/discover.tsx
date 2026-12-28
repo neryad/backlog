@@ -256,7 +256,7 @@ export default function DiscoverScreen() {
   const [selected, setSelected] = useState<GameSearchResult | null>(null);
 
   const debouncedQuery = useDebounce(query, 400);
-  const { data, isFetching, error } = useGameSearch(debouncedQuery);
+  const { data, isFetching, error, refetch } = useGameSearch(debouncedQuery);
 
   useEffect(() => {
     navigation.setOptions({
@@ -264,6 +264,8 @@ export default function DiscoverScreen() {
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
           style={{ marginRight: spacing.md }}
+          accessibilityRole="button"
+          accessibilityLabel="About game discovery"
         >
           <Ionicons
             name="information-circle-outline"
@@ -283,6 +285,9 @@ export default function DiscoverScreen() {
         style={styles.card}
         onPress={() => setSelected(item)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel={`Add ${item.title}${item.releaseYear ? `, released ${item.releaseYear}` : ""}`}
+        accessibilityHint="Opens options for adding this game to your library"
       >
         {item.coverUrl ? (
           <Image
@@ -342,6 +347,8 @@ export default function DiscoverScreen() {
           autoCorrect={false}
           autoCapitalize="none"
           returnKeyType="search"
+          accessibilityLabel="Search games"
+          accessibilityHint="Enter a game title to search the catalog"
         />
 
         {isFetching && (
@@ -372,6 +379,14 @@ export default function DiscoverScreen() {
           <Text style={styles.errorSub}>
             Check your connection and try again
           </Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => void refetch()}
+            accessibilityRole="button"
+            accessibilityLabel="Retry game search"
+          >
+            <Text style={styles.retryButtonText}>Try again</Text>
+          </TouchableOpacity>
         </View>
       )}
 
@@ -385,7 +400,7 @@ export default function DiscoverScreen() {
         contentContainerStyle={styles.list}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          debouncedQuery.length > 2 && !isFetching ? (
+          debouncedQuery.length > 2 && !isFetching && !error ? (
             <Text style={styles.emptyResults}>
               No results for "{debouncedQuery}"
             </Text>
@@ -540,6 +555,18 @@ const styles = StyleSheet.create({
     color: colors.foregroundMuted,
     fontSize: 13,
     textAlign: "center",
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.primaryForeground,
+    fontFamily: fontFamily.sansSemibold,
   },
 
   /* MODAL */

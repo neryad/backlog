@@ -260,6 +260,9 @@ function FilterBar({ active, onChange, games }: Props) {
             ]}
             onPress={() => onChange(f.value)}
             activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={`${f.label}, ${count} games`}
           >
             {f.value !== "all" && (
               <View style={[styles.dot, { backgroundColor: isActive ? colors.foreground : statusColor }]} />
@@ -292,7 +295,7 @@ const styles = StyleSheet.create({
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    height: 36,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
     borderRadius: radius.lg,
     backgroundColor: colors.card,

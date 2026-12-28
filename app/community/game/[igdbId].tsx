@@ -105,7 +105,7 @@ export default function CommunityGameScreen() {
     );
   }
 
-  if (isError || !data || !data.game) {
+  if (isError) {
     return (
       <View style={styles.centered}>
         <Ionicons
@@ -114,6 +114,30 @@ export default function CommunityGameScreen() {
           color={colors.foregroundMuted}
         />
         <Text style={styles.errorTitle}>Could not load game</Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => void refetch()}
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading game details"
+        >
+          <Text style={styles.retryButtonText}>Try again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (!data || !data.game) {
+    return (
+      <View style={styles.centered}>
+        <Ionicons
+          name="trophy-outline"
+          size={48}
+          color={colors.foregroundMuted}
+        />
+        <Text style={styles.errorTitle}>This game is not ranked right now</Text>
+        <Text style={styles.errorSub}>
+          It may no longer have enough ratings to appear in Community Top.
+        </Text>
       </View>
     );
   }
@@ -252,6 +276,24 @@ const styles = StyleSheet.create({
   errorTitle: {
     color: colors.foreground,
     fontSize: fontSize.lg,
+    fontFamily: fontFamily.sansSemibold,
+  },
+  errorSub: {
+    color: colors.foregroundMuted,
+    fontSize: fontSize.sm,
+    textAlign: "center",
+    lineHeight: 20,
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.primaryForeground,
     fontFamily: fontFamily.sansSemibold,
   },
   headerCard: {

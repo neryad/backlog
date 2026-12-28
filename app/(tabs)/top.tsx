@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
+  TouchableOpacity,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
@@ -52,6 +53,14 @@ export default function TopScreen() {
         <Text style={styles.errorSub}>
           The ranking requires internet. Check your connection and try again.
         </Text>
+        <TouchableOpacity
+          style={styles.retryButton}
+          onPress={() => void refetch()}
+          accessibilityRole="button"
+          accessibilityLabel="Retry loading the community ranking"
+        >
+          <Text style={styles.retryButtonText}>Try again</Text>
+        </TouchableOpacity>
       </View>
     );
   }
@@ -61,7 +70,7 @@ export default function TopScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>Community Top</Text>
         <Text style={styles.subtitle}>
-          Games with 3+ community ratings
+          Games with 3+ ratings
         </Text>
       </View>
       <FlatList
@@ -87,7 +96,7 @@ export default function TopScreen() {
               No ranking available yet
             </Text>
             <Text style={styles.emptySub}>
-              We need at least 3 public ratings for a game to appear here.
+              A game needs at least 3 ratings to appear here.
               Be the first to rate one!
             </Text>
           </View>
@@ -155,5 +164,17 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     textAlign: "center",
     lineHeight: 20,
+  },
+  retryButton: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryButtonText: {
+    color: colors.primaryForeground,
+    fontFamily: fontFamily.sansSemibold,
   },
 });

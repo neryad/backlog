@@ -167,6 +167,9 @@ function GameCard({ item, onPress }: Props) {
       style={styles.card}
       onPress={() => onPress(item)}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`${game?.title ?? "Unknown game"}, ${STATUS_LABELS[item.status] ?? item.status}${item.platform ? `, ${item.platform.shortName}` : ""}${item.personalRating ? `, rating ${item.personalRating} out of 10` : ""}`}
+      accessibilityHint="Opens game details"
     >
       {game?.coverUrl ? (
         <Image

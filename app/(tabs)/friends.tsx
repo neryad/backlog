@@ -57,6 +57,7 @@ export default function FriendsScreen() {
   const [pendingRequests, setPendingRequests] = useState<FriendRequest[]>([]);
   const [sentRequests, setSentRequests] = useState<FriendRequest[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     navigation.setOptions({
@@ -64,6 +65,8 @@ export default function FriendsScreen() {
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
           style={{ marginRight: spacing.md }}
+          accessibilityRole="button"
+          accessibilityLabel="About friends"
         >
           <Ionicons
             name="information-circle-outline"
@@ -92,6 +95,7 @@ export default function FriendsScreen() {
 
   async function loadFriends() {
     setLoading(true);
+    setLoadError(false);
     const userId = session!.user.id;
 
     try {
@@ -176,7 +180,7 @@ export default function FriendsScreen() {
       }
     } catch (err) {
       if (__DEV__) console.error("loadFriends error:", err);
-      Alert.alert("Couldn't load friends", "Check your connection and try again.");
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -586,6 +590,26 @@ export default function FriendsScreen() {
 
       {loading ? (
         <ActivityIndicator style={{ marginTop: spacing.xl }} />
+      ) : loadError ? (
+        <View style={styles.loadError}>
+          <Ionicons
+            name="cloud-offline-outline"
+            size={40}
+            color={colors.foregroundMuted}
+          />
+          <Text style={styles.loadErrorTitle}>Couldn't load friends</Text>
+          <Text style={styles.loadErrorText}>
+            Check your connection and try again.
+          </Text>
+          <TouchableOpacity
+            style={styles.retryBtn}
+            onPress={() => void loadFriends()}
+            accessibilityRole="button"
+            accessibilityLabel="Retry loading friends"
+          >
+            <Text style={styles.retryBtnText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
       ) : (
         <FlatList
           data={[]}
@@ -622,6 +646,8 @@ export default function FriendsScreen() {
                           <TouchableOpacity
                             style={styles.acceptBtn}
                             onPress={() => acceptRequest(req.id)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Accept friend request from ${req.sender?.username ?? "user"}`}
                           >
                             <Ionicons name="checkmark" size={16} color="#fff" />
                           </TouchableOpacity>
@@ -629,6 +655,8 @@ export default function FriendsScreen() {
                           <TouchableOpacity
                             style={styles.rejectBtn}
                             onPress={() => rejectRequest(req.id)}
+                            accessibilityRole="button"
+                            accessibilityLabel={`Decline friend request from ${req.sender?.username ?? "user"}`}
                           >
                             <Ionicons
                               name="close"
@@ -733,6 +761,8 @@ export default function FriendsScreen() {
                             removeFriend(friendId);
                           }}
                           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Remove ${f.profile?.username ?? "friend"}`}
                         >
                           <Ionicons
                             name="person-remove-outline"
@@ -887,16 +917,16 @@ const styles = StyleSheet.create({
   acceptBtn: {
     backgroundColor: colors.primary,
     borderRadius: radius.sm,
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
   },
   rejectBtn: {
     backgroundColor: colors.card,
     borderRadius: radius.sm,
-    width: 34,
-    height: 34,
+    width: 44,
+    height: 44,
     justifyContent: "center",
     alignItems: "center",
     borderWidth: 1,
@@ -907,6 +937,35 @@ const styles = StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     marginTop: spacing.lg,
+  },
+  loadError: {
+    alignItems: "center",
+    paddingHorizontal: spacing.xl,
+    paddingTop: spacing["3xl"],
+    gap: spacing.sm,
+  },
+  loadErrorTitle: {
+    color: colors.foreground,
+    fontSize: 18,
+    fontFamily: fontFamily.sansSemibold,
+    textAlign: "center",
+  },
+  loadErrorText: {
+    color: colors.foregroundMuted,
+    fontSize: 14,
+    textAlign: "center",
+  },
+  retryBtn: {
+    marginTop: spacing.sm,
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: spacing.lg,
+  },
+  retryBtnText: {
+    color: colors.primaryForeground,
+    fontFamily: fontFamily.sansSemibold,
   },
 
   searchContainer: {

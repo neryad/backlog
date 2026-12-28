@@ -501,6 +501,8 @@ export default function BacklogScreen() {
     setFilter,
     setSortBy,
     setShareTemplate,
+    hasSeenSwipeHint,
+    setHasSeenSwipeHint,
   } = useUIStore();
   const isLibrarySyncing = useUIStore((state) => state.isLibrarySyncing);
   const navigation = useNavigation();
@@ -530,6 +532,8 @@ export default function BacklogScreen() {
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
           style={{ marginRight: spacing.md }}
+          accessibilityRole="button"
+          accessibilityLabel="About your backlog"
         >
           <Ionicons
             name="information-circle-outline"
@@ -696,6 +700,29 @@ export default function BacklogScreen() {
               <Text style={styles.syncBannerText}>Syncing cloud library...</Text>
             </View>
           )}
+          {allGames.length > 0 && !hasSeenSwipeHint && (
+            <TouchableOpacity
+              style={styles.swipeHint}
+              onPress={() => setHasSeenSwipeHint(true)}
+              accessibilityRole="button"
+              accessibilityLabel="Dismiss tip: swipe a game right to mark it playing, or left to mark it completed"
+              accessibilityHint="Dismisses this tip"
+            >
+              <Ionicons
+                name="swap-horizontal-outline"
+                size={18}
+                color={colors.primary}
+              />
+              <Text style={styles.swipeHintText}>
+                Swipe right to mark Playing, or left to mark Completed.
+              </Text>
+              <Ionicons
+                name="close"
+                size={18}
+                color={colors.foregroundMuted}
+              />
+            </TouchableOpacity>
+          )}
           {allGames.length > 0 && (
             <View style={styles.controls}>
               <FilterBar
@@ -789,6 +816,8 @@ export default function BacklogScreen() {
         ]}
         onPress={() => setShowNextToPlay(true)}
         activeOpacity={0.85}
+        accessibilityRole="button"
+        accessibilityLabel="Pick next game to play"
       >
         <Ionicons name="shuffle" size={18} color={colors.foreground} />
       </TouchableOpacity>
@@ -849,6 +878,26 @@ const styles = StyleSheet.create({
   syncBannerText: {
     color: colors.foregroundMuted,
     fontSize: 12,
+  },
+
+  swipeHint: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: spacing.sm,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  swipeHintText: {
+    color: colors.foregroundMuted,
+    flex: 1,
+    fontSize: 12,
+    lineHeight: 17,
   },
 
   controls: {

@@ -39,6 +39,9 @@ function SidebarItem({
       style={[styles.sidebarItem, isActive && styles.sidebarItemActive]}
       onPress={onPress}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityState={{ selected: isActive }}
+      accessibilityLabel={`${route.title} tab`}
     >
       <TabIcon
         name={route.icon}

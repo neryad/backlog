@@ -17,6 +17,8 @@ type UIStore = {
   setPendingFriendRequests: (count: number) => void;
   hasSeenOnboarding: boolean;
   setHasSeenOnboarding: (seen: boolean) => void;
+  hasSeenSwipeHint: boolean;
+  setHasSeenSwipeHint: (seen: boolean) => void;
   _hasHydrated: boolean;
   setHasHydrated: (state: boolean) => void;
   restoreVersion: number;
@@ -38,6 +40,8 @@ export const useUIStore = create<UIStore>()(
       setPendingFriendRequests: (count) => set({ pendingFriendRequests: count }),
       hasSeenOnboarding: false,
       setHasSeenOnboarding: (seen) => set({ hasSeenOnboarding: seen }),
+      hasSeenSwipeHint: false,
+      setHasSeenSwipeHint: (seen) => set({ hasSeenSwipeHint: seen }),
       _hasHydrated: false,
       setHasHydrated: (hydrated) => set({ _hasHydrated: hydrated }),
       restoreVersion: 0,
@@ -51,6 +55,7 @@ export const useUIStore = create<UIStore>()(
       partialize: (state) => ({
         shareTemplate: state.shareTemplate,
         hasSeenOnboarding: state.hasSeenOnboarding,
+        hasSeenSwipeHint: state.hasSeenSwipeHint,
       }),
       onRehydrateStorage: () => (state) => {
         state?.setHasHydrated(true);
