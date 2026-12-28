@@ -98,6 +98,8 @@ Hacer más fácil entender y usar las pantallas principales de Playlogged, mejor
 - Implementado: acciones de reintento para errores de carga en Top, detalle del juego, Discover y Friends.
 - Implementado: pista de gestos descartable y persistente en Home.
 - Implementado: etiquetas/estados accesibles en filtros, tarjetas, navegación de tablet y acciones principales; filtros y botones de solicitudes tienen áreas táctiles mayores.
+- Implementado: en tablet, la tarjeta Top 3 se separa del grid de dos columnas para ocupar el ancho completo; el orden móvil se conserva.
+- Implementado: los accesos de información, el selector de orden y el botón de compartir alcanzan un área táctil mínima de 44 px.
 - Pendiente de revisión en dispositivo: jerarquía y solapamientos en tamaños compactos, tabletas y texto ampliado.
 - Pendiente de decisión de producto: idiomas que debe soportar la app antes de iniciar localización.
 

@@ -32,6 +32,9 @@ export function SortDropdown<T extends string>({ value, options, onChange }: Pro
         style={styles.trigger}
         onPress={() => setOpen(true)}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={`Sort games, currently ${current?.label ?? "recent"}`}
+        accessibilityHint="Opens sorting options"
       >
         <Text style={styles.triggerText}>Sort: {current?.label}</Text>
         <Ionicons name="chevron-down" size={13} color={colors.foregroundMuted} />
@@ -64,6 +67,9 @@ export function SortDropdown<T extends string>({ value, options, onChange }: Pro
                   setOpen(false);
                 }}
                 activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityState={{ selected: isActive }}
+                accessibilityLabel={`Sort by ${opt.label}`}
               >
                 <Text style={[styles.optionText, isActive && styles.optionTextActive]}>
                   {opt.label}
@@ -92,7 +98,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
     paddingHorizontal: spacing.md,
-    height: 32,
+    minHeight: 44,
   },
   triggerText: {
     color: colors.foregroundMuted,

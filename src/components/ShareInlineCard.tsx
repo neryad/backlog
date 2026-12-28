@@ -31,7 +31,13 @@ function ShareInlineCard({ entries, onPress }: Props) {
             )}
           </View>
         </View>
-        <TouchableOpacity style={styles.btn} onPress={onPress} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={styles.btn}
+          onPress={onPress}
+          activeOpacity={0.8}
+          accessibilityRole="button"
+          accessibilityLabel="Share your top three games"
+        >
           <Text style={styles.btnText}>Share</Text>
         </TouchableOpacity>
       </View>
@@ -83,6 +89,8 @@ const styles = StyleSheet.create({
   btn: {
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
+    minHeight: 44,
+    justifyContent: "center",
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm + 2,
   },

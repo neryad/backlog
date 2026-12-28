@@ -263,7 +263,13 @@ export default function DiscoverScreen() {
       headerRight: () => (
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
-          style={{ marginRight: spacing.md }}
+          style={{
+            marginRight: spacing.md,
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           accessibilityRole="button"
           accessibilityLabel="About game discovery"
         >

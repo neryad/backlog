@@ -531,7 +531,13 @@ export default function BacklogScreen() {
       headerRight: () => (
         <TouchableOpacity
           onPress={() => setShowAbout(true)}
-          style={{ marginRight: spacing.md }}
+          style={{
+            marginRight: spacing.md,
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
           accessibilityRole="button"
           accessibilityLabel="About your backlog"
         >
@@ -620,13 +626,15 @@ export default function BacklogScreen() {
       entry,
     }));
 
-    if (topShareGames.length > 0 && items.length > 0) {
+    // FlatList's numColumns requires every item to occupy one grid cell.
+    // On tablets, render the share card as a full-width list header instead.
+    if (!isTablet && topShareGames.length > 0 && items.length > 0) {
       const insertAt = Math.min(3, items.length);
       items.splice(insertAt, 0, { kind: "share" });
     }
 
     return items;
-  }, [visibleGames, topShareGames.length]);
+  }, [visibleGames, topShareGames.length, isTablet]);
 
   const handlePress = useCallback(
     (item: GameEntry) => {
@@ -747,6 +755,14 @@ export default function BacklogScreen() {
               item.kind === "game" ? item.entry.id : "__share__"
             }
             renderItem={renderItem}
+            ListHeaderComponent={
+              isTablet && topShareGames.length > 0 ? (
+                <ShareInlineCard
+                  entries={topShareGames}
+                  onPress={() => setShowShareModal(true)}
+                />
+              ) : null
+            }
             numColumns={numColumns}
             columnWrapperStyle={numColumns > 1 ? styles.columnWrapper : undefined}
             ItemSeparatorComponent={() => (
